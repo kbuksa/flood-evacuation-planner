@@ -4,7 +4,6 @@ def main():
 if __name__ == "__main__":
     main()
 
-
 x = float(input('Please enter easting value: ')) #Assigning x as float for easting value
 y = float(input('Please enter northing value: ')) #Assigning y as float for northing value
 
