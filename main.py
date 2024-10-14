@@ -1,30 +1,28 @@
-#input their current location as a British National Grid coordinate (easting and northing)
-import array as arr
+import point as point
+
+my_location=point.Point(0,0)
 def input_location():
     print( "Please input your current location as a British National Grid coordinate")
-    location = arr.array("d",[float(input("Easting:")),float(input("Northing:"))])
-    return location
+    my_location.x = float(input("Easting:"))
+    my_location.y = float(input("Northing:"))
+    return my_location
 
-# whether the user is within a box (430000, 80000) and (465000, 95000)
-def if_in_region(location):
-    easting = location[0]
-    northing = float(location[1])
-    if easting >= 430000 and easting <= 465000 and northing <= 95000 and northing >= 80000:
+def if_in_region(my_location):
+    if (430000 <= my_location.x <= 465000) and (80000 <=my_location.y <= 95000) :
         return True
     else:
         return False
 
-#As output, the application should return whether the point lies inside or outside the defined box.
-def output_location(location):
-    point_location = if_in_region(location)
+def output_location(my_location):
+    point_location = if_in_region(my_location)
     if point_location == True:
         print("the point lies inside the defined box")
     else:
         print("You are outside this defined box, please quit the application")
 
 def main():
-    location = input_location()
-    output_location(location)
+    my_location = input_location()
+    output_location(my_location)
 
 if __name__ == '__main__':
     main()
