@@ -24,3 +24,4 @@
 - feat: added location point check
 - style: remove empty line
 - update: completed week 1 Individual Diary
+- refactor: redesigned the code. I gave the range of x and y values together in one if statement so that the users should read one output instead of 2 initial messages if the point lies inside the box
