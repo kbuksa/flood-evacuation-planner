@@ -20,8 +20,8 @@ def boundary_check(entry_easting=0, entry_northing=0):
 # Main function
 # TODO: complete input of coordinates and output of the boundary check function
 def main():
-    entry_easting = int(input("Enter your Easting coordinate: ")) # Take user entry for their Easting
-    entry_northing = int(input("Enter your Northing coordinate: ")) # Take user entry for their Northing
+    entry_easting = float(input("Enter your Easting coordinate: ")) # Take user entry for their Easting
+    entry_northing = float(input("Enter your Northing coordinate: ")) # Take user entry for their Northing
 
     # Variable to store the outcome of the boundary check based on user input
     location_check = boundary_check(entry_easting, entry_northing)
