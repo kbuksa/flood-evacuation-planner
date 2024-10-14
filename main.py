@@ -1,6 +1,6 @@
 import point as point
 
-my_location=point.Point(0,0)
+
 def input_location():
     print( "Please input your current location as a British National Grid coordinate")
     my_location.x = float(input("Easting:"))
