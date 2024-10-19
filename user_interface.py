@@ -16,4 +16,9 @@ class UserInterface:
 
     def boundary_check_display(self, point, is_inside_boundary):
         """Displays result of the boundary check for Point object"""
-        pass
+        if is_inside_boundary:
+            # if location_check == TRUE
+            print(f"The coordinate ({point.get_x()},{point.get_y()}) is WITHIN the box!") # Prints the message that entered coordinates are inside the box
+        else:
+            # if location_check == FALSE
+            print(f"The coordinate ({point.get_x()},{point.get_y()}) is OUTSIDE the box!") 
