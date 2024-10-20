@@ -40,3 +40,46 @@ In the function `output_location(my_location)`, `if_in_region(my_location)` is u
 ```
 ### Relevant Commits
 6adfb03c090042b5949c448b559b95d49e653056 update main.py start using point class
+
+## Week 2
+
+### Tasks Accomplished This Week
+
+1.1 Complete the programming of the class `Point` 
+
+In class `Point`, private variables `x` and `y` are created to store the latitude and longitude information of the point.
+
+```python
+def __init__(self, x, y):
+        # Set private variables of easting and northing
+        self.__x = x
+        self.__y = y
+```
+
+The functions `get_x(self)` and `get_y(self)` perform external calls by returning the latitude and longitude values.
+
+```python
+    def get_x(self):
+        return self.__x
+
+    def get_y(self):
+        return self.__y
+```
+
+The function that determines whether the point is within the defined area is added to the class `Point`.
+```python
+# Check if the entered coordinates is in the defined box
+    def is_in_boundary(self, boundary_min, boundary_max):
+        in_box = False
+        # Bool variable that will dictate the return if you're in/out the boundary
+        # Check if the entered coords are within the boundaries
+        # Takes the appropriate tuple element for northing/easting
+        if (boundary_min[0] <= self.__x <= boundary_max[0] and
+            boundary_min[1] <= self.__y <= boundary_max[1]):
+            # Set the boundary check as True (within the boundary)
+            in_box = True
+        return in_box  # Return the in_box check
+```
+
+### Relevant Commits
+eabe798c78bd6e47d42751898484616ce4804c44 - updating point class
