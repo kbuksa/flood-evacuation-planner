@@ -19,9 +19,32 @@
 ### Relevant Commits
 
 - Created own working branch on Github prior to Task 1 assignment, named after my student number and name for easy identification.
-- Update: Week 1 Individual Diary
-- Feat: Setting up def main on main.py
-- feat: added location point check
-- style: remove empty line
-- update: completed week 1 Individual Diary
-- refactor: redesigned the code. I gave the range of x and y values together in one if statement so that the users should read one output instead of 2 initial messages if the point lies inside the box
+- 3f5daa520178e54f427a4239e1eda1e049cb1b18 update: Week 1 Individual Diary
+- 874ba241876db09a9b18d620398458b28b8a0585 feat: Setting up def main on main.py
+- 8a124c495695e78986c6b0b85a5815c190e2a76c feat: added location point check
+- 213ad3fe8fd673ad7704222531d428ac5a6bcd4a style: remove empty line
+- 8292b666e8ad5619642eab49f950e687c35fd0e1 update: completed week 1 Individual Diary
+- 479e531001c45be2a82a7c656f46bb168d7ec1ae refactor: redesigned the code. I gave the range of x and y values together in one if statement so that the users should read one output instead of 2 initial messages if the point lies inside the box
+
+## Week 2
+
+### Tasks Accomplished This Week
+- Completed Task 2 (Triplet Orientation) and Task 3 (Object Oriented Programming).
+- For Task 2:
+    - To begin Task 2, I inserted an import of point from Point to enable the p,q, and r coordinates
+        for orientation determination in orientation.py.
+    - Once completed, a function was written to determine the orientation of p,q, and r.
+    - This was then followed by the allocating values of xy coordinates as given in the 
+        example for p, q, and r with Point.
+    - Then, to determine orientation of p,q, and r, I used condition statements.
+    - Once the code is run, users can be able to see that the sequence is in anti-clockwise turn.
+- For Task 3:
+    - In the same orientation.py file, I created the class OrientationChecker with addition of
+        docstring on creating the class to check the triplet orientation.
+    - To test the class, I ran the code in the main.py file to be anticlockwise turn.
+
+### Relevant Commits
+
+- 6bc79ec038b76a14d9943d88c21d2e2b99afa88b refactor: redesigned the code from if to elif (lines 7 and 32) to change the conditional statement and print valid results as is required from the assignment
+- 4c3fd9e748e93a33906842567fb62ce64564b570 refactor: redesigned the code from if to elif (lines 7 and 32) to change the conditional statement and print valid results as is required from the assignment
+- 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker)
