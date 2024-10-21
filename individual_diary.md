@@ -48,6 +48,145 @@ Finally, back in the `main()`, I run another for loop to check the outcome of th
 
 ### Relevant Commits
 
-ef17dee84329af9a25ad230bcc95ea03663036cd - feature: initialising main.py with box boundary constants and setting the main() and boundary_check() functions
+9a65df757d930e89a159185e842282c9e23651fb - Update README.md to begin group diary.
+
+ef17dee84329af9a25ad230bcc95ea03663036cd - feature: initialising main.py with box boundary constants and setting the main() and boundary_check() functions.
 
 68b85d0903a3667fb3776ec01d460801710f8a88 - feature: Task 1 complete. Takes user easting/northing entries and checks if they are within the boundary. Outputs appropriate message.
+
+737fb4243657a0e533c9838bfbf3620af17f4d17 - fix: changed user input from int() to float() to also accept float entries for coordinates.
+
+## Week 2
+
+### Tasks Accomplished This Week
+
+This week I focused on Task 3 and later updating Task 1 to work correctly with the newly created class system (from task 3), while also cleaning the project code structure to adhere to PEP8 style standards.
+
+#### .gitignore and .gitattributes
+
+At the start of the week (15th Oct... Yes a Tuesday but I count a week from the Tuesday lectures) I wanted to find out how to merge our branches without accidentally merging our individual diaries. I have spent some time trying to create a `.gitignore` and `.gitattribute` files to try and create restrictions when merging from our branches to main and to not include the diary.
+
+#### UserInterface Class
+
+I started working on creating a template for the `UserInterface` class, which will be used throughout the project to handle user inputs and system outputs. I have plans to have this class import the other classes and to use them whenever a user input is required and also handle program outputs (that the user will physically see on screen).
+
+Currently, this class does not have any attributes because it is not designed to create new objects. Instead, it serves as a utility class to be used with other class objects. This can be seen with the Task 1 functions, such as input_location and boundary_check_display, within this class. I have refactored the `input_location` function act as a general method for handling location inputs. I have standardised it so it can be applicable at any stage where the user is required to enter coordinates, not just when their current location is requested. This design choice was made with future scalability in mind, creating a more flexible environment that can easily hold new features or project expansion.
+
+After Yitong completed refactoring the Point class with adding private variables and adding the coordinate in boundary method to Point, I was able to utilise that function within the `boundary_check_display` method in the `UserInterface` class. I would take the parameter `point` which would be the variable that stores the checked Point object and `is_inside_boundary` takes the outcome from the check method. With these parameters, `is_inside_boundary` is the if condition that will output the appropraite message and use `point`'s coordinates to display the coordinates back to the user.
+
+```python
+def boundary_check_display(self, point, is_inside_boundary):
+        """
+        Displays result of the boundary check for Point object
+        
+        Arguments:
+            point (Point object): Point object to be checked
+            is_inside_boundary (bool): outcome of point boundary check
+        """
+        if is_inside_boundary:
+            print(f"The coordinate {point} is WITHIN the box!")
+        else:
+            print(f"The coordinate {point} is OUTSIDE the box!")
+```
+
+#### Updating Point class
+
+Once I merged Yitong's Point class, I noticed that the `__repr__` method would no longer work as it was not updated to handle the private variables,`__x` & `__y`, so I updated that and now we can return the point though a single method. With this change I updated the `is_inside_boundary` method of the `UserInterface` class to only call the `__repr__` method of the point instead of using the separate getters.
+
+```python
+def __repr__(self):
+        """Returns the Point (x, y) in string type."""
+        return f"({self.__x}, {self.__y})"
+```
+
+#### PEP8 Styling
+
+One of the sections we are marked on in this assignment is on our code styling, in this case we are expected to use PEP8 styling. As a result, I have worked on our newly created classes, `UserInterface` and `Point`. There are many features to consider to adhere to PEP8 that needed fixing in our current code. First step was to add *docstrings* into the classes, explaining both the overall class, initialisers and all the methods. These docstrings would be taken from the previous comments made in place (lesson: commenting is ALWAYS useful!). I would explain the attributes, parameters, and methods used for the class and each method. Additionally, I would set up the ruler guideline in my IDE to show the 79 character limit, symbolising the length all lines of code should be, fixing all lines that are past that limit. I remove certain comments that are unnecessary and add new ones where needed.
+
+Throughout the remainder of the project, I have made sure to inform the team to code with PEP8 styling practices to prevent us from having to go back in the future to fix anything, to allow the project to run smoothly.
+
+Example of PEP8 styling in `UserInterface`:
+
+```python
+def input_location(self):
+        """
+        Ask user to input location (Easting & Northing). 
+
+        Returns: 
+            Point(easting, northing) (object).
+        """
+        # Take Easting & Northing inputs
+        easting = float(input("Enter Easting Coordinate: "))
+        northing = float(input("Enter Northing Coordinate: "))
+        return Point(easting, northing) # Return Point object created
+```
+
+#### Refactoring main.py
+
+The final task of the week was to now update the `main()` method in `main.py` to work with the newly created classes. While working on this, I would consider the PEP8 styling as done for the classes. I would greatly reduce the size of `main.py` as it would primarily utilise the classes and get them to work together. I would keep the boundary constants within here to have them used in the coordinate checks. 
+
+I would first set up a `UserInterface` object within the `program_ui` variable. Afterwards I would use its `input_location` method to create a new `Point` object and later have an if statement to only run the check methods if the object exists (was correctly created by the user). This method would successfully use the functions to do the same work a sfrom Task 1 last week, but with the use of clases.
+
+```python
+# Import functions
+from point import Point
+from user_interface import UserInterface
+
+def main():
+    """
+    Main function of program to utilise class methods and attributes.
+
+    Current features implemented:
+    Task 1: Take coordinate input, check if it is within described 
+    boundary, output outcome of if coordinates within boundary.
+
+    Task 3: Utilises classes created for various features of system.
+    Current classes being - Point, UserInterface.
+    """
+
+    # Boundary box coordinates
+    BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
+    BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
+
+    # Initialise UserInterface Class
+    program_ui = UserInterface()
+
+    # Store user location
+    user_location = program_ui.input_location()
+
+    # Conditions run only if user entered a location
+    if user_location:
+        # Run bool function to check if point is in boundary
+        point_check = user_location.is_in_boundary(BOUNDARY_MIN, BOUNDARY_MAX)
+
+        # Display outcome if coordinates are in/out the boundary
+        program_ui.boundary_check_display(user_location, point_check)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### Relevant Commits
+
+86a54b27f2c16414eea0a5ec89bd14cd6cbcaf05 - Update: adding new completions, goals for week 2 and relevant commits into group diary.
+
+7953f09b0ff879cbb3510d0edf6a3d05ac36d10f - fix: removing individual diary from main to make way for fix to prevent individual diaries from being merged from personal branches.
+
+7d6a5d445631dcbb4e32243b55287a5fbf4d5690 - fix: attempting to prevent individual_diary.md merging from personal branches.
+
+dd202799615557ac007191e048822366f4163e3c - Merge branch '24130402': adding the updated main.py code with comments, combining the first group version with my working.
+
+981abe58505579a9c2f548c1c5794026e47ca588 - fix: added \_\_pycache__ to exclude committing class objects created when running program.
+
+829463a40abe0510ca783877dcc1b78cbe9b5ff1 - feature: beginning of creating UI class, adding input_location and created template for boundary_check_display function.
+
+8d2eb138cf7d1d0370179d1cf2c09abd4cdc59fa - feature: creating template for MapVisualiser class.
+
+f55f3a6bdff5455b32cbe64ff8bc789f6d7c601a - Merge branch 'main' into 24130402.
+
+3d4fa0b3a7e62f24446c0d7c6be16fcc9f848ac3 - feature: completed boundary_check_display function using is_in_boundary Point method parameter.
+
+5d0f28e6af717d6e39cca972a6b5fc632d1f3799 - update: Point and UserInterface style updated to follow PEP8 style guidelines.
+
+2c953140d3aa056fad00ad8aee3853f694e3a81a - feature: main.py converted to work with created classes and their methods & attributes. Formatted to adhere to PEP8 style.
