@@ -33,6 +33,18 @@
 - 146d084586211b05fdfcbcece2aeabe666309666 - Merge branch 'main' of https://github.com/CEGE0096/assignment-team-gecko into 24130402.
   - Completing merge conflicts with main branch and personal branch to combine branch solution with main branch solution.
 
+#### 24169591---azra Branch
+3f5daa520178e54f427a4239e1eda1e049cb1b18 update: Week 1 Individual Diary.
+- 874ba241876db09a9b18d620398458b28b8a0585 feat: set up def main on main.py.
+- 8a124c495695e78986c6b0b85a5815c190e2a76c feat: added location point check.
+- 213ad3fe8fd673ad7704222531d428ac5a6bcd4a style: remove empty line.
+- 8292b666e8ad5619642eab49f950e687c35fd0e1 update: completed week 1 Individual 
+  Diary.
+- 479e531001c45be2a82a7c656f46bb168d7ec1ae refactor: redesigned the code. 
+  I gave the range of x and y values together in one if statement so that the 
+  users should read one output instead of 2 initial messages if the point lies 
+  inside the box.
+
 ## Week 2
 
 ### Tasks Accomplished This Week
@@ -80,3 +92,14 @@
 - 3d4fa0b3a7e62f24446c0d7c6be16fcc9f848ac3 - feature: completed boundary_check_display function using is_in_boundary Point method parameter.
 - 5d0f28e6af717d6e39cca972a6b5fc632d1f3799 - update: Point and UserInterface style updated to follow PEP8 style guidelines.
 - 2c953140d3aa056fad00ad8aee3853f694e3a81a - feature: main.py converted to work with created classes and their methods & attributes. Formatted to adhere to PEP8 style.
+
+#### 24169591---azra Branch
+- 6bc79ec038b76a14d9943d88c21d2e2b99afa88b refactor: redesigned the code 
+  from if to elif (lines 7 and 32) to change the conditional statement and 
+  print valid results as is required from the assignment.
+- 4c3fd9e748e93a33906842567fb62ce64564b570 refactor: redesigned the code 
+  from if to elif (lines 7 and 32) to change the conditional statement and 
+  print valid results as is required from the assignment.
+- 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file 
+  for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
+- e04caed34e654faed0b35220106b0a366fb3e58c Merge branch 'main' into '24169591---azra'
