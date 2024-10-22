@@ -32,3 +32,51 @@
 - 68b85d0903a3667fb3776ec01d460801710f8a88 - fix: changed user input from int() to float() to also accept float entries for coordinates.
 - 146d084586211b05fdfcbcece2aeabe666309666 - Merge branch 'main' of https://github.com/CEGE0096/assignment-team-gecko into 24130402.
   - Completing merge conflicts with main branch and personal branch to combine branch solution with main branch solution.
+
+## Week 2
+
+### Tasks Accomplished This Week
+
+- Updated `Point` class:
+  - Make use of private attributes - `self.__x` and `self.__y`.
+  - Set up getter methods `get_x` and `get_y` to be able to call the attributes outside the class.
+  - Transferred the function to check if a coordiante is inside the set boundary to be within the Point class to store methods in relevant files: `is_in_boundary(self, boundary_min, boundary_max)`.
+- Created `UserInterface` class:
+  - Main role will be to handle all user input and all system outputs.
+  - Transferred `input_location` function from main.py to be handled as method in class and return a `Point` object with the entered coordinates.
+    - Shows the interdependence of classes.
+  - Created the `boundary_check_display` function out of the output code from Task 1 to handle appropriate print statement depending on the outcome of Point's `is_in_boundary()` method
+- Created `MapVisualiser` class, currently a template for future work:
+  - Created potential attributes for class that may be useful:
+    - base_map variable;
+    - elevation variable;
+    - point list (creating an environemnt where multiple points may need to be stored, taking into account potential future scaleability of project);
+    - route_line variable.
+  - Placeholder methods created to:
+    - Load base map and elevation;
+    - Add points to list (such as current user location);
+    - Set route from user location to highest ground.
+- Updated main.py and `main()` function to now make use of the newly created.
+  - The I/O features work like in task 1 but now functionalities spread across multiple files, classes and methods.
+  - Cleaned up to reduce code clustering.
+- Updated styling of all files to adhere to PEP8 styling.
+  - Added docstrings and relevant comments.
+  - Set restriction to all lines of code to be max 79 chars.
+
+### Goals for Next Week
+
+- Continue with Task 3 to create any remaining classes that may prove to be useful for our project.
+  - One idea we have is to create a PolyLine class, to work similar to the Point class but to store an object that can draw a route that may prove useful for later shortest route features.
+- Begin figuring out how to load and display maps and points on said maps (Task 5).
+- Go back to existing classes and add/modify methods.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+- 981abe58505579a9c2f548c1c5794026e47ca588 - fix: added \_\_pycache__ to exclude committing class objects created when running program.
+- 829463a40abe0510ca783877dcc1b78cbe9b5ff1 - feature: beginning of creating UI class, adding input_location and created template for boundary_check_display function.
+- 8d2eb138cf7d1d0370179d1cf2c09abd4cdc59fa - feature: creating template for MapVisualiser class.
+- 3d4fa0b3a7e62f24446c0d7c6be16fcc9f848ac3 - feature: completed boundary_check_display function using is_in_boundary Point method parameter.
+- 5d0f28e6af717d6e39cca972a6b5fc632d1f3799 - update: Point and UserInterface style updated to follow PEP8 style guidelines.
+- 2c953140d3aa056fad00ad8aee3853f694e3a81a - feature: main.py converted to work with created classes and their methods & attributes. Formatted to adhere to PEP8 style.
