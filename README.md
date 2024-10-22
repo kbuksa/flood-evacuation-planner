@@ -19,7 +19,7 @@
 - Complete at the minimum task 1 as a team to learn how to cooperate on GitHub. (COMPLETE)
 - Find an optimal solution to the tasks.
 - Taking the initial task 1 code to refactor and explain the workflow in more detail by merging the best pieces of code from different people together into one complete product.
-- Complete task 2 - triplet orientation.
+- Complete task 2 - triplet orientation (COMPLETE).
 - Begin working on creating respective classes required for the project.
 - Attempt to actively distribute future tasks between the team.
 
@@ -74,6 +74,9 @@
 - Updated styling of all files to adhere to PEP8 styling.
   - Added docstrings and relevant comments.
   - Set restriction to all lines of code to be max 79 chars.
+- Completed Task 2: Triplet Orientation.
+- Created `OrientationChecker` class:
+  - Derived from the `orientation` function.
 
 ### Goals for Next Week
 
