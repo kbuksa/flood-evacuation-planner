@@ -73,3 +73,23 @@
   print valid results as is required from the assignment.
 - 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file 
   for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
+
+  ## Week 3
+
+### Tasks Accomplished This Week
+- Refined Task 2 and 3:
+  - In Task 2, I designed a code in the function for triplet orientation
+    that enable users to input their coordinates for points p, q, and r which
+    in return, will determine the triplet orientation.
+  - As for Task 3, I used the same idea from Task 2.
+
+### Relevant Commits
+
+- 5124e457a4c756c95b50951842519f85ac8a4155 update: renamed individual diary 
+  to have own student name included. Added orientation_test file to 
+  test orientation function.
+- f75ed89d50e0f168191ca9fcba9e7c760c1e64fb refactor: renamed 
+  orientation_test.py to orientation.py and redesigned the code to enable user 
+  to input their coordinates. also, renamed orientation.py to 
+  orientation_checker.py and edited the code design for users to enter 
+  their coordinates.
