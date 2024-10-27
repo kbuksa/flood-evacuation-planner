@@ -106,3 +106,26 @@
 - 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file 
   for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
 - e04caed34e654faed0b35220106b0a366fb3e58c Merge branch 'main' into '24169591---azra'
+
+## Week 3
+
+### Tasks Accomplished This Week
+
+- Refined Task 2 (renamed to `orientation.py`) and Task 3 (renamed to `orientation_checker`) 
+  to be more functional for users to input their coordinates.
+
+### Goals for Next Week
+  
+- Begin allocation of remaining tasks among group members (starting from Task 4)
+
+### Relevant Commits
+
+#### 24169591---azra Branch
+- 5124e457a4c756c95b50951842519f85ac8a4155 update: renamed individual diary 
+  to have own student name included. Added orientation_test file to 
+  test orientation function.
+- f75ed89d50e0f168191ca9fcba9e7c760c1e64fb refactor: renamed 
+  orientation_test.py to orientation.py and redesigned the code to enable user 
+  to input their coordinates. also, renamed orientation.py to 
+  orientation_checker.py and edited the code design for users to enter 
+  their coordinates.
