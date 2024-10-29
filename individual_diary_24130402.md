@@ -190,3 +190,48 @@ f55f3a6bdff5455b32cbe64ff8bc789f6d7c601a - Merge branch 'main' into 24130402.
 5d0f28e6af717d6e39cca972a6b5fc632d1f3799 - update: Point and UserInterface style updated to follow PEP8 style guidelines.
 
 2c953140d3aa056fad00ad8aee3853f694e3a81a - feature: main.py converted to work with created classes and their methods & attributes. Formatted to adhere to PEP8 style.
+
+## Week 3
+
+### Tasks Accomplished This Week
+
+#### MapVisualiser Update
+
+This week I have returned to working on the `MapVisualiser` class in more detail, focusing on expanding its features to develop working maps. I have begun my attempt at task 5 to make use of the background and elevation rasters, but the final product is still in progress.
+
+I have worked on various features such as expanding the capabilities of the class' `\_\_init__` constructor method by adding required parameters needed by the user, that currently being `base_map` and `elevation_map`, allowing the user to specify what map and elevation they would like to open and display.
+
+Afterwards, I have created two methods to load the background map and the elevation raster to open up using `rasterio` library, where I open the file using `rasterio.open()` and populate the function with the specific file variable (`__base_map` or `__elevation` depending on the map). Once read, I would return the loaded map variable. 
+
+Here is an example of the load_base_map method:
+
+```python
+def load_base_map(self):
+        """
+        Takes the path to the map file and loads it
+        
+        Following good practice to use `with` to open and handle files
+        as taught in lecture, while utilising `rasterio.open()` function
+        to customise the approach.
+        """
+        with rasterio.open(self.__base_map) as bckground:
+            print("CRS of this map is: ", bckground.crs)
+            load_map = bckground.read(1)
+            return load_map
+```
+
+The idea with this is to return the map variable to handle the map outside the `MapVisualiser` class, as I want to create the display feature within the `UserInterface`, therefore I will need to return the load option. I have not yet gotten to expanding the `UserInterface` class.
+
+#### Testing MapVisualiser
+
+Currently, I have created a new file `map_visualiser_test.py` to create a small test environment to experiment how to handle the loaded map method. This method successfully creates a new `MapVisualiser` object, taking the map and elevation file paths as its attributes. With these attributes, I can now call the respective load methods to open the maps.
+
+To display the maps, I have currently used `rasterio.plot.show()` with the repsective loaded map, to display said map. In its current form, I am only able to display one map at a time, but this shows that it is possible.
+
+My future plan for this task is to experiment with combining rasterio and matplotlib libraries to create an overlaying map of the background and elevation. I will need to cinsider how I want to align the two rasters so they are on top of each other correctly and to begin setting boundaries to adhere to the numbers given to us within the assignemnt.
+
+### Relevant Commits
+
+66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
+
+52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
