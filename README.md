@@ -113,6 +113,9 @@
 
 - Refined Task 2 (renamed to `orientation.py`) and Task 3 (renamed to `orientation_checker`) 
   to be more functional for users to input their coordinates.
+- Updated `MapVisualiser` class to handle base map and elevation raster files within its object methods.
+- Updated `MapVisualiser` methods, `load_base_map` and `load_elevation_raster` to take the assigned files and load the maps to a variable.
+- Created a complimentary `map_visualiser_test.py` to experiment with the `MapVisualiser` class, currently successfully created a test to successfully load and display the base map and elevation, however only completed it to display each individually.
 
 ### Goals for Next Week
   
@@ -129,3 +132,8 @@
   to input their coordinates. also, renamed orientation.py to 
   orientation_checker.py and edited the code design for users to enter 
   their coordinates.
+
+#### 24130402 Branch
+
+- 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
+- 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
