@@ -2,7 +2,6 @@ from plotter import Plotter
 from orientation_checker import OrientationChecker
 from point import Point
 
-
 def read_points(input_file_name):
     """
     Read each point and store it as a point class,
@@ -10,11 +9,10 @@ def read_points(input_file_name):
     """
     points = []
     with open(input_file_name, 'r') as input_data:
+        # Read the first line to ignore it
         input_data.readline()
         line_data = input_data.readlines()
         i = 0
-        # or use ↓
-        # line_data = input_data.readlines()[1:]
         for line in line_data:
             number_list = line.split(",")
             # Convert each element to a float and loop through it
@@ -26,6 +24,28 @@ def read_points(input_file_name):
 
 def find_left_point():
     pass
+
+def find_missing_points(hull_number, points, hull, i, j):
+    """
+
+    """
+    hull_number_set = set(hull_number)
+    in_another_set = j in hull_number_set
+    if len(hull) > 1 and in_another_set == False and hull[
+        len(hull) - 2].distance_to(points[j]) < hull[
+        len(hull) - 2].distance_to(hull[len(hull) - 1]):
+        line = OrientationChecker(
+            Point(hull[len(hull) - 2].get_x(), hull[len(hull) - 2].get_y()),
+            Point(points[j].get_x(), points[j].get_y()),
+            Point(hull[len(hull) - 1].get_x(), hull[len(hull) - 1].get_y()))
+        if line.orientation() == 0:
+            # Redundancy!!!!
+            hull.append(Point(hull[len(hull) - 1].get_x(),
+                              hull[len(hull) - 1].get_y()))
+            hull[len(hull) - 1] = Point(points[j].get_x(), points[j].get_y())
+            hull_number.append(hull_number[len(hull_number) - 1])
+            hull_number[len(hull) - 1] = j
+            i = i + 1
 
 def main():
     input_file_name = 'input.csv'
@@ -56,8 +76,12 @@ def main():
     point_on_hull = Point(points[left_num].get_x(), points[left_num].get_y())
     point_on_hull_num = left_num
     i = 0
+    hull_number = []
     while end_point_num != left_num and i < len(points):
+    # while left_num != hull_number[0]:
+    # for i in range(0, len(points)):
         hull.append(Point(point_on_hull.get_x(), point_on_hull.get_y()))
+        hull_number.append(point_on_hull_num)
         end_point = Point(points[0].get_x(), points[0].get_y())
         end_point_num = 0
         for j in range(0, len(points)):
@@ -66,12 +90,31 @@ def main():
                 Point(points[j].get_x(), points[j].get_y()),
                 Point(end_point.get_x(),end_point.get_y()))
             var = orientation_points.orientation()
-            if (end_point_num == point_on_hull_num) or (var == 2):
+
+            if (end_point_num == point_on_hull_num) or (var == 2) :
                 end_point = Point(points[j].get_x(), points[j].get_y())
                 end_point_num = j
+
+            # Looking for the missing points that lie on the same line
+            find_missing_points(hull_number, points, hull, i, j)
         point_on_hull = Point(end_point.get_x(), end_point.get_y())
         point_on_hull_num = end_point_num
         i = i + 1
+
+    for j in range(0, len(points)):
+        hull_number_set = set(hull_number)
+        in_another_set = j in hull_number_set
+        if in_another_set == False and hull[0].distance_to(points[j]) < hull[0].distance_to(hull[len(hull) - 1]):
+            line = OrientationChecker(
+                    Point(hull[0].get_x(), hull[0].get_y()),
+                    Point(points[j].get_x(), points[j].get_y()),
+                    Point(hull[len(hull) - 1].get_x(), hull[len(hull) - 1].get_y()))
+            if line.orientation() == 0:
+                    hull.append(Point(hull[len(hull) - 1].get_x(), hull[len(hull) - 1].get_y()))
+                    hull[len(hull) - 1] = Point(points[j].get_x(), points[j].get_y())
+                    hull_number.append(hull_number[len(hull_number) - 1])
+                    hull_number[len(hull) - 1] = j
+
     # print(len(hull))
     for i in range(0, len(hull)):
         print(hull[i].get_x(), hull[i].get_y())
