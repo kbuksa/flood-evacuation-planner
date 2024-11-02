@@ -17,18 +17,22 @@ def main():
     new_map = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
     # Load the base map and elevation rasters + isle shapefile
-    base_map= new_map.load_base_map()
-    elevation_layer= new_map.load_elevation_raster()
+    base_map, base_map_bounds = new_map.load_base_map()
+    elevation_layer, elevation_bounds = new_map.load_elevation_raster()
     shape_data = new_map.load_shapefile()
 
     # Plot setup to plot maps and vectors together on one point
     fig, ax = plt.subplots(figsize=(10, 10))
 
     # Display the base map
-    ax.imshow(base_map)
+    ax.imshow(base_map, cmap='gray', 
+              extent=(base_map_bounds[0], base_map_bounds[2],
+                      base_map_bounds[1], base_map_bounds[3]))
 
     # Overlay the elevation raster with transparency
-    ax.imshow(elevation_layer, cmap='terrain', alpha=0.6)
+    ax.imshow(elevation_layer, cmap='terrain', alpha=0.6, 
+              extent=(elevation_bounds[0], elevation_bounds[2],
+                      elevation_bounds[1], elevation_bounds[3]))
 
     # Overlay the shapefile 
     shape_data.plot(ax=ax, edgecolor="blue", 

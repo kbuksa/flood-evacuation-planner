@@ -27,7 +27,9 @@ class MapVisualiser:
             print("Transform from TIFF (should reflect .tfw if read):",
                    transform)          
             load_map = src.read(1)
-            return load_map
+            print("basemap bounds: ", src.bounds)
+            base_map_extent = src.bounds  # Get the map extent bounds
+            return load_map, base_map_extent
         
 
     def load_elevation_raster(self):
@@ -41,7 +43,9 @@ class MapVisualiser:
         with rasterio.open(self.__elevation) as src:
             print("CRS of elevation raster is: ", src.crs)
             load_elevation = src.read(1)
-            return load_elevation
+            print("elevation bounds: ", src.bounds)
+            elevation_raster_extent = src.bounds  # Get the map extent bounds
+            return load_elevation, elevation_raster_extent
         
         
     def load_shapefile(self):
@@ -57,7 +61,7 @@ class MapVisualiser:
     def add_point_to_list(self, point):
         """Add Point to points list"""
         self.__point_list.append(point)
-        
+
     
     def set_route(self, route):
         """Set route attribute to Polyline"""
