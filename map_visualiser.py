@@ -1,13 +1,17 @@
 import rasterio
 import rasterio.windows
+import geopandas as gpd
 
 class MapVisualiser:
 
-    def __init__(self, base_map, elevation_map):
-        self.__base_map = base_map # Attribute to store the base map
-        self.__elevation = elevation_map # Attribute to store the elevation raster
-        self.__point_list = []
-        self.__route_line = None # Attribute to store the markers that are in the map
+    def __init__(self, base_map, elevation_map, shapefile):
+        self.__base_map = base_map # Store the base map
+        self.__elevation = elevation_map # Store the elevation raster
+        self.__shapefile = shapefile    # Optional path to shapefile
+        self.__point_list = [] # Store markers on the map
+        self.__route_line = None # Store the route from point to desired place
+    
+
 
     def load_base_map(self):
         """
@@ -17,10 +21,14 @@ class MapVisualiser:
         as taught in lecture, while utilising `rasterio.open()` function
         to customise the approach.
         """
-        with rasterio.open(self.__base_map) as bckground:
-            print("CRS of this map is: ", bckground.crs)
-            load_map = bckground.read(1)
+        with rasterio.open(self.__base_map) as src:
+            print("CRS of tiff base map is: ", src.crs)
+            transform = src.transform
+            print("Transform from TIFF (should reflect .tfw if read):",
+                   transform)          
+            load_map = src.read(1)
             return load_map
+        
 
     def load_elevation_raster(self):
         """
@@ -30,14 +38,26 @@ class MapVisualiser:
         as taught in lecture, while utilising `rasterio.open()` function
         to customise the approach.
         """
-        with rasterio.open(self.__elevation) as elevation:
-            print("CRS of this map is: ", elevation.crs)
-            load_elevation = elevation.read(1)
+        with rasterio.open(self.__elevation) as src:
+            print("CRS of elevation raster is: ", src.crs)
+            load_elevation = src.read(1)
             return load_elevation
+        
+        
+    def load_shapefile(self):
+        """
+        Load the shapefile as a GeoDataFrame to get its 
+        datapoints and connection lines
+        """
+        shape_data = gpd.read_file(self.__shapefile)
+        print("CRS of shapefile:", shape_data.crs)
+        return shape_data
+    
 
     def add_point_to_list(self, point):
         """Add Point to points list"""
         self.__point_list.append(point)
+        
     
     def set_route(self, route):
         """Set route attribute to Polyline"""

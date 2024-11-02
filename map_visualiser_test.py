@@ -1,23 +1,41 @@
 from map_visualiser import MapVisualiser
-import rasterio
-from rasterio import plot
+import matplotlib.pyplot as plt
+
+
 
 def main():
+    # Boundary box coordinates
+    BOUNDARY_MIN = (425000, 75000) # Lower left box boundary check
+    BOUNDARY_MAX = (470000, 100000) # Upper right box boundary check
+
     # Variables storing paths to base map and elevation raster
     map_file = "./Material/background/raster-50k_2724246.tif"
     elevation_file = "./Material/elevation/SZ.asc"
+    shapefile_iow = "./Material/shape/isle_of_wight.shp"
 
     # Create new map object to store maps
-    new_map = MapVisualiser(map_file, elevation_file)
+    new_map = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
-    # Load the base map and elevation rasters
-    base_map = new_map.load_base_map()
-    elevation_layer = new_map.load_elevation_raster()
+    # Load the base map and elevation rasters + isle shapefile
+    base_map= new_map.load_base_map()
+    elevation_layer= new_map.load_elevation_raster()
+    shape_data = new_map.load_shapefile()
 
+    # Plot setup to plot maps and vectors together on one point
+    fig, ax = plt.subplots(figsize=(10, 10))
 
-    rasterio.plot.show(base_map)
-    rasterio.plot.show(elevation_layer)
+    # Display the base map
+    ax.imshow(base_map)
 
+    # Overlay the elevation raster with transparency
+    ax.imshow(elevation_layer, cmap='terrain', alpha=0.6)
+
+    # Overlay the shapefile 
+    shape_data.plot(ax=ax, edgecolor="blue", 
+                    facecolor="none", linewidth=1)
+    
+    # Show the plot
+    plt.show()
 
 if __name__ == "__main__":
     main()
