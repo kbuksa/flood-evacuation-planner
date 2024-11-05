@@ -152,6 +152,13 @@
 - Adjust the plots axes to correctly position the rasters and vectors.
 - Create a colour bar to describe the elevation levels
 
+- Executed Task 4: 
+  - Created a ConvexHull class consisting of:
+    - Read and Write CSV file functions to read the x and y coordinates from input.csv;
+    - Following the given pseudocode, I attempted to design a code on the gift wrapping algorithm;
+    - Then, I created PlotConvexHull function for visualiation of the conves hull
+    - Finally, this was all called in the main program
+
 ### Goals for Next Week
   
 - Incorporate the north arrow and scalebar to fit the map plot
@@ -168,3 +175,7 @@
 c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
 
 f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
+
+#### 24169591---azra Branch
+
+- e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
