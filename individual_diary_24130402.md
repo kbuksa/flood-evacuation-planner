@@ -235,3 +235,76 @@ My future plan for this task is to experiment with combining rasterio and matplo
 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
 
 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+## Week 4
+
+### Tasks Accomplished This Week
+
+#### MapVisualiser and matplotlib
+
+I have continued to work on the `MapVisualiser` class, attempting to now display both the base map and the elevation raster on the same plot. The reason why I chose to go with matplotlib is due to allowing the combination of images (rasters in this case) and vectors. For this assignment, we will be expected to plot points on maps, so using matplotlib would be most suitable. I initally plotted the rasters without converting projections or transforming the plots, to see how the plot would look.
+
+I also decided to use the Isle of Wight shapefile provided as a reference point for myself. This shapefile offered a good guidance to see where the plot should be to match the boundaries for the coordinates.
+
+I have also noticed that when plotting images (rasters), (0,0) coordinates are situated on ther top left of the plot. To get (0,0) to be in the standard position, bottom left, I would need to invert the y-axis.
+
+#### MapVisualiser plotting
+
+To fix the issue of the map, elevation and shapefile not lining up as I would like, I have decided to analyse the file properties. Upon inspecting all the files, I noticed they share very similar bound extents that they get plotted at. I have learnt that these bounds are automatically utilised when plotted, hence the polygon layer of the Isle being in the correct position.
+
+Meanwhile, image plots in matplotlib get set at the default (0,0) coordinate, and their pre-determined bounds in the file data do not get used automatically. As a result, I was required to return the bounds of the files, like seen in the base map method example:
+
+```python
+def load_base_map(self):
+        """
+        Takes the path to the map file and loads it
+        
+        Following good practice to use `with` to open and handle files
+        as taught in lecture, while utilising `rasterio.open()` function
+        to customise the approach.
+        """
+        with rasterio.open(self.__base_map) as src:
+            print("CRS of tiff base map is: ", src.crs)
+            transform = src.transform
+            print("Transform from TIFF (should reflect .tfw if read):",
+                   transform)          
+            load_map = src.read(1)
+            print("basemap bounds: ", src.bounds)
+            base_map_extent = src.bounds  # Get the map extent bounds
+            return load_map, base_map_extent
+```
+
+With the boundaries of the map and elevation raster now returned, I am able to now manipulate the plots:
+
+```python
+# ...
+
+base_map, base_map_bounds = new_map.load_base_map()
+
+# ...
+
+base_plot = ax.imshow(base_map, cmap='gray', 
+                          extent=(base_map_bounds[0], base_map_bounds[2],
+                                  base_map_bounds[1], base_map_bounds[3]))
+```
+
+Setting the extents manually into the plots have now helped me line up the map, elevation and shapefile correctly.
+
+#### Colour bar for elevation plot
+
+Currently, I have added the colour bar to define the various colour gradients, what height (m) it symbolises and how it looks on the map. I decided to add it to be to the right of the map and vertical to avoid cluttering the plot with extra information, away from the x- and y- axis information.
+
+```python
+# Add colour bar explaining the elevation levels
+    colour_bar = plt.colorbar(elev_plot, ax=ax, orientation='vertical', 
+                              shrink=0.5, pad=0.05)
+    colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
+```
+
+### Relevant Commits
+
+163301a65f3be90fef4b68f45a2b70c88a3f07d6 - feature: using matplotlib to plot base map and elevation on same plot. Added isle .shp file to use as reference. Maps require readjusting their plot extent as they are not aligned with shapefile (correct location).
+
+c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
+
+f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
