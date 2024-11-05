@@ -43,9 +43,6 @@ class ConvexHullGenerator:
                 self.left_num = i
 
     def find_missing_points(self):
-        """
-
-        """
         hull_number_set = set(self.hull_num)
         in_another_set = self.j in hull_number_set
         if len(self.hull) > 1 and in_another_set == False and self.hull[
@@ -69,15 +66,19 @@ class ConvexHullGenerator:
 
     def find_convex_hull(self):
         # Find convex hull
-        end_point_num = 0
+        # set the first point as the first checked point
+        # unless the first point is on the hull
+        if self.left_num == 0:
+            end_point_num = 1
+        else:
+            end_point_num = 0
         point_on_hull = Point(self.points[self.left_num].get_x(),
                               self.points[self.left_num].get_y())
         point_on_hull_num = self.left_num
-        self.i = 0
 
+        self.i = 0
         while end_point_num != self.left_num and self.i < len(self.points):
-            # while left_num != hull_number[0]:
-            # for i in range(0, len(points)):
+            #
             self.hull.append(Point(point_on_hull.get_x(), point_on_hull.get_y()))
             self.hull_num.append(point_on_hull_num)
             end_point = Point(self.points[0].get_x(), self.points[0].get_y())
@@ -99,7 +100,7 @@ class ConvexHullGenerator:
             point_on_hull = Point(end_point.get_x(), end_point.get_y())
             point_on_hull_num = end_point_num
             self.i = self.i + 1
-
+        self.j = 0
         for self.j in range(0, len(self.points)):
             hull_number_set = set(self.hull_num)
             in_another_set = self.j in hull_number_set
@@ -120,7 +121,6 @@ class ConvexHullGenerator:
                     self.hull_num[len(self.hull) - 1] = self.j
 
     def output_data(self,output_file_name):
-        order_points = set()
         hull_number_set = set(self.hull_num)
         j = 0
         with open(output_file_name, 'w') as output_data:
@@ -140,12 +140,9 @@ def main():
     output_file_name = 'output.csv'
     convex_hull.output_data(output_file_name)
 
-
-    # # print(len(hull))
-    # for i in range(0, len(convex_hull.hull)):
-    #     print(convex_hull.hull_num[i])
-    #     print(convex_hull.hull[i].get_x(), convex_hull.hull[i].get_y())
-    # print("number of hull:", len(convex_hull.hull))
+    print('plot polygon and points')
+    plotter = Plotter(convex_hull.points, convex_hull.hull, title="Convex Hull Visualization")
+    plotter.plot()
 
 
 

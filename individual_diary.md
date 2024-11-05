@@ -187,3 +187,128 @@ The polygon formed by points provided by sample_output.csv file do not contains 
 
 4ee8d77875814f2332e3c07535c15d265cd01d04 - updating convex_hull.py and orientation_checker.py
 
+## Week 4
+
+### Tasks Accomplished This Week
+
+####  Task 4 is almost completed
+
+The gift wrapping algorithm is almost completed, however, since there may be many cases for the distribution of the point set, I am not sure that all the situations have been considered, so the code still need to be tested and debugged.
+
+1.1 Solve the collinear problem of points on the hull
+
+While testing the input.csv file, I found that my algorithm missed some collinear points and found some collinear points.
+Upon inspection I found that the success of finding these points depends on the order of the points.
+To solve this problem, I came up with the following ideas:
+
+Since the set of points is traversed when searching for a point on the convex hull, we can filter for a point that lies on the line between the point we just found and the point before it.
+
+Only one if statement is needed to realize this method, which will not increase the time complexity of the algorithm.
+
+```python
+    def find_missing_points(self):
+        hull_number_set = set(self.hull_num)
+        in_another_set = self.j in hull_number_set
+        if len(self.hull) > 1 and in_another_set == False and self.hull[
+            len(self.hull) - 2].distance_to(self.points[self.j]) < self.hull[
+            len(self.hull) - 2].distance_to(self.hull[len(self.hull) - 1]):
+            line = OrientationChecker(
+                Point(self.hull[len(self.hull) - 2].get_x(),
+                      self.hull[len(self.hull) - 2].get_y()),
+                Point(self.points[self.j].get_x(), self.points[self.j].get_y()),
+                Point(self.hull[len(self.hull) - 1].get_x(),
+                      self.hull[len(self.hull) - 1].get_y()))
+            if line.orientation() == 0:
+                # Redundancy!!!!
+                self.hull.append(Point(self.hull[len(self.hull) - 1].get_x(),
+                                  self.hull[len(self.hull) - 1].get_y()))
+                self.hull[len(self.hull) - 1] = Point(self.points[self.j].get_x(),
+                                            self.points[self.j].get_y())
+                self.hull_num.append(self.hull_num[len(self.hull_num) - 1])
+                self.hull_num[len(self.hull) - 1] = self.j
+                self.i = self.i + 1
+
+```
+Another problem is that the above algorithm is backward to detect whether there is a missed point between the points already on the convex hull, but ignores the possibility that there is a missed point between the last detected point on the convex hull and the starting point.
+
+To solve this problem, my current solution is to iterate over the set of points after the loop to see if there are any missing points. However, this approach does not seem to be "smart", and better methods still need to be found.
+
+```python
+self.j = 0
+        for self.j in range(0, len(self.points)):
+            hull_number_set = set(self.hull_num)
+            in_another_set = self.j in hull_number_set
+            if (in_another_set == False and
+                    self.hull[0].distance_to(self.points[self.j]) <
+                    self.hull[0].distance_to(self.hull[len(self.hull) - 1])):
+                line = OrientationChecker(
+                    Point(self.hull[0].get_x(), self.hull[0].get_y()),
+                    Point(self.points[self.j].get_x(), self.points[self.j].get_y()),
+                    Point(self.hull[len(self.hull) - 1].get_x(),
+                          self.hull[len(self.hull) - 1].get_y()))
+                if line.orientation() == 0:
+                    self.hull.append(Point(self.hull[len(self.hull) - 1].get_x(),
+                                      self.hull[len(self.hull) - 1].get_y()))
+                    self.hull[len(self.hull) - 1] = Point(self.points[self.j].get_x(),
+                                                self.points[self.j].get_y())
+                    self.hull_num.append(self.hull_num[len(self.hull_num) - 1])
+                    self.hull_num[len(self.hull) - 1] = self.j
+```
+
+1.2 Coding the output function
+
+Since the format of the output.csv should meet the sample, A way to sort the set of points by id number needs to be compiled.
+
+By turning a list of Integers into a set, the values in the list are sorted from smallest to largest.
+
+By using the.index() function, we can find the position of the data in the list and retrieve the corresponding points in points[].
+
+```python
+    def output_data(self,output_file_name):
+        hull_number_set = set(self.hull_num)
+        j = 0
+        with open(output_file_name, 'w') as output_data:
+            output_data.writelines('id,x,y'+'\n')
+            for i in hull_number_set:
+                positon = self.hull_num.index(i)
+                order = (str(i + 1) + ',' + str(self.hull[positon].get_x()) +
+                         ',' + str(self.hull[positon].get_y()))
+                output_data.writelines(order + '\n')
+```
+
+1.3 Encapsulate functions into the Class ConvexHullGenerator
+
+```python
+class ConvexHullGenerator:
+
+    def __init__(self, points, hull, left_num, hull_num, i, j):
+        self.points = points
+        self.hull = hull
+        self.left_num = left_num
+        self.hull_num = hull_num
+        self.i = i
+        self.j = j
+    def read_points(self, input_file_name)
+    def find_left_point(self)
+    def find_missing_points(self)
+    def find_convex_hull(self)
+    def output_data(self,output_file_name)
+```
+
+1.4 Visualize the plot using the Plotter class
+
+Because we made the point coordinates private in the point Class, we need to change the xy call in the Plotter class.
+
+```python
+    print('plot polygon and points')
+    plotter = Plotter(convex_hull.points, convex_hull.hull, title="Convex Hull Visualization")
+    plotter.plot()
+```
+result:
+
+![img.png](img.png)
+
+### Relevant Commits
+
+629bd3bae051bccbcfc5c4267074bcb3bcbbbbe4 - updating convex_hull.py and add a distance function into point.py
+aec426443a5fe641465912971e19f4aec14e8b1d - updating convex_hull.py (adding an output function and wrapping the functions into Class ConvexHullGenerator) adding the output.csv
