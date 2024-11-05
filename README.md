@@ -137,3 +137,34 @@
 
 - 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
 - 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+## Week 4
+
+### Tasks Accomplished This Week
+
+- Used Rasterio to read and display the Isle of Wight base map and elevation rasters
+- Plot the Isle of Wight polygon vector file onto matplotlib
+- Plot the Isle of Wight base map and elevation raster into matplotlib
+  - Have the elevation raster overlay the basemap at an acceptable transparency level
+  - Use suitable designs to display the basemap and elevation for easy reading
+- Adjust the projection of the base map and elevation to be in the desired coordinate boundary
+  - Line up with the isle's shapefile
+- Adjust the plots axes to correctly position the rasters and vectors.
+- Create a colour bar to describe the elevation levels
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot
+- Create feature to add the created point by user onto the map, at the correct coordinate point
+- Decide which class to use to display the map plots (`MapVisualiser` or `UserInterface` class)
+  - Update the respective class with the code needed to plot graphs (use `map_visualiser_test.py` as template for code)
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+163301a65f3be90fef4b68f45a2b70c88a3f07d6 - feature: using matplotlib to plot base map and elevation on same plot. Added isle .shp file to use as reference. Maps require readjusting their plot extent as they are not aligned with shapefile (correct location).
+
+c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
+
+f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
