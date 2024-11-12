@@ -312,3 +312,27 @@ result:
 
 629bd3bae051bccbcfc5c4267074bcb3bcbbbbe4 - updating convex_hull.py and add a distance function into point.py
 aec426443a5fe641465912971e19f4aec14e8b1d - updating convex_hull.py (adding an output function and wrapping the functions into Class ConvexHullGenerator) adding the output.csv
+
+## Week 5
+
+### Tasks Accomplished This Week
+
+####  Task 4 is completed
+
+1.1 Simplify the code by rewriting the find_left_point and find_missing_points functions
+
+In the previous code, the above two functions exist independently outside the traversal of the last convex hull point. While during the last convex hull point traversal, similar lookup steps are overwritten because of some detail differences.
+
+This week, in order to make the code more readable and concise, I took the approach of redefining the loop variables and parameters and applied these two functions directly to the traversal of the last convex hull point.
+
+```python
+        self.hull.append(Point(self.hull[0].get_x(),self.hull[0].get_y()))
+        for self.j in range(0, len(self.points)):
+            self.find_missing_points()
+        self.add_missing_points()
+        self.hull.pop()
+```
+
+### Relevant Commits
+
+db2f2176f8d1073323d62e1af8d58ea8b3f1bf9b - updating convex_hull.py by adding new functions to checking missing points
