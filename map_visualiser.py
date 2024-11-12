@@ -1,6 +1,7 @@
 import rasterio
 import rasterio.windows
 import geopandas as gpd
+import matplotlib.pyplot as plt
 
 class MapVisualiser:
 
@@ -21,14 +22,11 @@ class MapVisualiser:
         as taught in lecture, while utilising `rasterio.open()` function
         to customise the approach.
         """
-        with rasterio.open(self.__base_map) as src:
-            print("CRS of tiff base map is: ", src.crs)
-            transform = src.transform
-            print("Transform from TIFF (should reflect .tfw if read):",
-                   transform)          
+        with rasterio.open(self.__base_map) as src:     
             load_map = src.read(1)
-            print("basemap bounds: ", src.bounds)
-            base_map_extent = src.bounds  # Get the map extent bounds
+
+            # Get the map extent bounds to use to plot correctly
+            base_map_extent = src.bounds 
             return load_map, base_map_extent
         
 
@@ -41,10 +39,10 @@ class MapVisualiser:
         to customise the approach.
         """
         with rasterio.open(self.__elevation) as src:
-            print("CRS of elevation raster is: ", src.crs)
             load_elevation = src.read(1)
-            print("elevation bounds: ", src.bounds)
-            elevation_raster_extent = src.bounds  # Get the map extent bounds
+
+            # Get the raster extent bounds to use to plot correctly
+            elevation_raster_extent = src.bounds
             return load_elevation, elevation_raster_extent
         
         
@@ -54,7 +52,6 @@ class MapVisualiser:
         datapoints and connection lines
         """
         shape_data = gpd.read_file(self.__shapefile)
-        print("CRS of shapefile:", shape_data.crs)
         return shape_data
     
 
@@ -66,3 +63,42 @@ class MapVisualiser:
     def set_route(self, route):
         """Set route attribute to Polyline"""
         self.__route_line = route
+    
+    def display_map(self):
+        """
+        Displays the Matplotlib base map, elevation raster, and
+        IoW shapefile layers.
+
+        Adds a colour bar to describe the elevation raster data
+        """
+        # Load map's layers
+        base_map, base_map_bounds = self.load_base_map()
+        elevation_layer, elevation_bounds = self.load_elevation_raster()
+        shape_data = self.load_shapefile()
+
+        # Plot setup to plot maps and vectors together on one point
+        fig, ax = plt.subplots(figsize=(10, 10))
+
+        # Display the base map
+        base_plot = ax.imshow(base_map, cmap='gray', 
+                              extent=(base_map_bounds[0], base_map_bounds[2],
+                                      base_map_bounds[1], base_map_bounds[3]))
+        
+        # Overlay the elevation raster with transparency
+        elev_plot = ax.imshow(elevation_layer, cmap='terrain', alpha=0.6, 
+                              extent=(elevation_bounds[0], 
+                                      elevation_bounds[2],
+                                      elevation_bounds[1], 
+                                      elevation_bounds[3]))
+        
+        # Overlay the shapefile 
+        shape_data.plot(ax=ax, edgecolor="blue", 
+                        facecolor="none", linewidth=1)
+        
+        # Add colour bar explaining the elevation levels
+        colour_bar = plt.colorbar(elev_plot, ax=ax, orientation='vertical', 
+                                  shrink=0.5, pad=0.05)
+        colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
+
+        # Show the plot
+        plt.show()
