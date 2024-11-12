@@ -188,13 +188,15 @@ f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain 
   - Allows the plotting a base map, overlay it with an elevation raster and IoW shapefile
 - Added use of `MapVisualiser` into `main.py` to plot a map with elevation and shapefile
   - Map generated only if the user input and functionality from previous tasks is successful
+- Edited 'convex_hull.py' code for the CSV to be read.
 
 ### Goals for Next Week
   
-- Incorporate the north arrow and scalebar to fit the map plot
-- Add user input location to be plotted into the map if it passes the point checks
-- Identify how to tackly future tasks
-- Merge current work into main branch
+- Incorporate the north arrow and scalebar to fit the map plot.
+- Add user input location to be plotted into the map if it passes the point checks.
+- Identify how to tackle future tasks.
+- Merge current work into main branch.
+- Complete ConvexHull class.
 
 ### Relevant Commits
 
@@ -203,3 +205,11 @@ f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain 
 a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
 
 1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.
+
+#### 24169591---azra Branch
+
+- 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
+
+- b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
+
+- 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
