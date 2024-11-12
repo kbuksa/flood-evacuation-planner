@@ -308,3 +308,29 @@ Currently, I have added the colour bar to define the various colour gradients, w
 c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
 
 f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
+
+## Week 5
+
+### Tasks Accomplished This Week
+
+#### map_visualiser_test.py code transformed into MapVisualiser method
+
+This week I have worked on converting `map_visualiser_test.py` code to now act as a `MapVisualiser` class method to display a map. I was able to maintain the overall structure of the code when converting it into the method.
+
+When calling the other methods in `MapVisualiser`, I now was able to utilise `self` since the method is calling on another method within the same class.
+
+Additionally, I have reduced the `print()` test code lines within `load_base_map()`, `load_elevation_raster` and `load_shapefile()` methods, so it no longer clutters the terminal prints that actually will be required to be seen for the program to run.
+
+With the remaining code required to set up the plot using the required maps, rasters and vectors, I want to separate that to store it within the `main.py` file.
+
+#### main.py file update to handle MapVisualiser
+
+I now added the functionality of `MapVisualiser` to be handled within the `main()` function. Here I use variables that store the paths to the respective rasters and vectors required for the plot and call on them to create the new `MapVisualiser` object.
+
+I then added the functionality to load the new map from `MapVisualiser` after the user has entered their location (only if their entered location passes all the prerequisites from previous tasks)
+
+### Relevant Commits
+
+a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
+
+1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.
