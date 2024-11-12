@@ -22,14 +22,6 @@ class ConvexHull:
             
             for row in reader:
                 try:
-                    # Debugging: Print the current row being processed
-                    print(f"Processing row: {row}")
-                    
-                    # Check that the row has at least two columns
-                    if len(row) < 3:
-                        print(f"Skipping row due to insufficient columns: {row}")
-                        continue
-                    
                     x = int(row[1])  # Convert x-coordinate to integer
                     y = int(row[2])  # Convert y-coordinate to integer
                     points.append(Point(x, y))  # Add the point to the list
@@ -41,8 +33,7 @@ class ConvexHull:
         
         # After processing, print the points to verify
         print(f"Points read: {points}")
-        return points  # Return the list of points
-        
+        return points  # Return the list of points    
 
     # Function WritePointsToCSV(filePath, points)
     def WritePointstoCSV(self, filePath, points):
