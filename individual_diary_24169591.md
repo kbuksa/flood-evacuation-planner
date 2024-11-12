@@ -110,3 +110,16 @@
 ### Relevant Commits
 
 - e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
+
+## Week 5
+
+### Tasks Accomplished This Week
+- Edited Task 4: 
+  - The CSV reader with using try commands to attempt to read the input coordinates from input.csv
+    - With the aid of Gen AI for debugging (i.eprinting commands), i found a way to specify the file path of input.csv using 'assignment-team-gecko/input.csv'.
+  - Current issue is with the gift wrapping code design where the orientation is not working as it should, will follow up on the matter this week.
+
+### Relevant Commits
+
+- 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
+- b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull clas
