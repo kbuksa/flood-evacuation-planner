@@ -2,6 +2,17 @@ from point import Point #imports point
 
 class OrientationChecker: 
    
+   def input_location(point_name):
+        """
+        Ask user for Easting and Northing coordinates. 
+        """
+        print(f'Input for point {point_name}: ')
+         # assigning Easting & Northing coordinates
+
+        easting = float(input('Enter Easting Coordinate: '))
+        northing = float(input('Enter Northing Coordinate: '))
+        return Point(easting, northing) # Return Point object created
+
    def orientation (p,q,r): #Method
         '''
         Creating a class to check the triplet orientation.
