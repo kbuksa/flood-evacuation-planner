@@ -1,38 +1,26 @@
-import os
 from plotter import Plotter
 import csv
 from point import Point
 from orientation_checker import OrientationChecker
 
-class ConvexHull:  
+class ConvexHull():  
 
     def ReadPointsFromCSV(self, file_path='assignment-team-gecko/input.csv'):
+        # Had to specify the file directory on my local machine
         points = []  # Initialize points list
         # Check if the file exists
-        if not os.path.exists(file_path):
-            print(f"Error: The file '{file_path}' was not found.")
-            return points  # Return empty list if the file doesn't exist
-        
-        with open(file_path, 'r') as f:  # Open file at filePath
+        with open(file_path, 'r') as f: # Open file at filePath
             reader = csv.reader(f)  # Read each line in the file
             header = next(reader)  # Skip the first line (headers)
-            
-            # Debugging: Print the header to verify it is being read
+        
             print(f"Header: {header}")
             
-            for row in reader:
-                try:
-                    x = int(row[1])  # Convert x-coordinate to integer
-                    y = int(row[2])  # Convert y-coordinate to integer
-                    points.append(Point(x, y))  # Add the point to the list
-                    
-                except ValueError as e:
-                    print(f"Skipping row due to conversion error: {row} (Error: {e})")
-                except IndexError as e:
-                    print(f"Skipping row due to missing data: {row} (Error: {e})")
-        
-        # After processing, print the points to verify
-        print(f"Points read: {points}")
+        for row in reader:
+            x = int(row[1])  # Convert x-coordinate to integer
+            y = int(row[2])  # Convert y-coordinate to integer
+            points.append(Point(x, y))  # Add the point to the list
+
+        print(f"Points read: {points}") # Points are printed for verification
         return points  # Return the list of points    
 
     # Function WritePointsToCSV(filePath, points)
@@ -45,7 +33,7 @@ class ConvexHull:
                     writer.writerow([point.x, point.y])
 
     #Function for finding LeftMostPoint
-    def LeftMostPoint(self, points):
+    def LeftMostPoint(points):
         '''Finding the Left Most Point
         '''
         left_most_index = 0
@@ -75,7 +63,7 @@ class ConvexHull:
                 if s == points[pointOnHull]: 
                     continue
                 
-                if s == OrientationChecker.orientation(points[pointOnHull], endpoint, s) == 1:
+                if OrientationChecker.orientation(points[pointOnHull], endpoint, s) == 1:
                     print(f"Updating endpoint to {s}")
                     endpoint = s
                    #Update endpoint to current point
@@ -91,7 +79,7 @@ class ConvexHull:
         return P #Return the points forming the convex hull
 
     # Function PlotConvexHull(points, hull)
-    def PlotConvexHull(self, points,hull):
+    def PlotConvexHull(self, points, hull):
         plotter = Plotter(points, hull)# Create an instance of Plotter with points and hull
         plotter.plot() # Call the plot method on the Plotter instance
 
