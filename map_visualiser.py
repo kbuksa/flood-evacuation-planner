@@ -2,6 +2,7 @@ import rasterio
 import rasterio.windows
 import geopandas as gpd
 import matplotlib.pyplot as plt
+from point import Point
 
 class MapVisualiser:
 
@@ -22,7 +23,7 @@ class MapVisualiser:
         as taught in lecture, while utilising `rasterio.open()` function
         to customise the approach.
         """
-        with rasterio.open(self.__base_map) as src:     
+        with rasterio.open(self.__base_map) as src:
             load_map = src.read(1)
 
             # Get the map extent bounds to use to plot correctly
@@ -94,6 +95,10 @@ class MapVisualiser:
         # Overlay the shapefile 
         shape_data.plot(ax=ax, edgecolor="blue", 
                         facecolor="none", linewidth=1)
+        
+        # Plot all markers in self.__point_list as red points
+        for point in self.__point_list:
+            ax.plot(point.get_x(), point.get_y(), 'ro')
         
         # Add colour bar explaining the elevation levels
         colour_bar = plt.colorbar(elev_plot, ax=ax, orientation='vertical', 
