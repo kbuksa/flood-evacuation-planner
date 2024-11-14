@@ -13,7 +13,8 @@ def input_location(point_name):
         return Point(easting, northing) # Return Point object created
 
 def orientation (p, q, r):
-    val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y) 
+    val = (q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) 
+    - (q.get_x() - p.get_x()) * (r.get_y() - q.get_y())
     
     #allocating determinant method given for orientation 
     if val > 0:
