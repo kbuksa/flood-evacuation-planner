@@ -24,7 +24,9 @@ class Plotter:
 
         # Annotate each point with its coordinates
         for i, point in enumerate(self.points):
-            plt.annotate(f"({int(point.x)},{int(point.y)})", (point.x, point.y), textcoords="offset points", xytext=(0,5), ha='center')
+            plt.annotate(f"({int(point.get_x())},{int(point.get_y())})", 
+                         (point.get_x(), point.get_y()), 
+                         textcoords="offset points", xytext=(0,5), ha='center')
 
         # Title and labels
         plt.title(self.title)
