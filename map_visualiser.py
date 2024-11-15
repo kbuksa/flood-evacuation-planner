@@ -66,6 +66,10 @@ class MapVisualiser:
         self.__route_line = route
     
     def set_map_boundary(self, user_location):
+        """
+        Take the user location point and calculate a 20km x 20km
+        boundary to display the map with point in centre.
+        """
         # Extract the user point to get coordinates
         x_coord = user_location.get_x()
         y_coord = user_location.get_y()
@@ -82,6 +86,8 @@ class MapVisualiser:
         """
         Displays the Matplotlib base map, elevation raster, and
         IoW shapefile layers.
+
+        Sets the map plot to be 20km x 20km using map_boundary
 
         Adds a colour bar to describe the elevation raster data
         """
