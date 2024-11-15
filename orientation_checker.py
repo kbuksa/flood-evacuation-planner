@@ -1,28 +1,32 @@
-from point import Point #imports point
+from user_interface import UserInterface
 
 class OrientationChecker: 
    
-   def input_location(point_name):
+   def __init__(self):
         """
-        Ask user for Easting and Northing coordinates. 
+        Ask user for p, q and r coordinates from the UserInterface class. 
         """
-        print(f'Input for point {point_name}: ')
-         # assigning Easting & Northing coordinates
-
-        easting = float(input('Enter Easting Coordinate: '))
-        northing = float(input('Enter Northing Coordinate: '))
-        return Point(easting, northing) # Return Point object created
-
-   def orientation (p,q,r): #Method
-        '''
+        self.ui = UserInterface
+        self.p, self.q, self.r = self.ui.input_triplet_points()
+       
+   
+   def determine_orientation(self, p,q,r):
+       '''
         Creating a class to check the triplet orientation.
         ''' 
-        val = (q.y - p.y) * (r.x - q.x) - (q.x - p.x) * (r.y - q.y)
-        #Allocating determinant method given for orientation 
+       val = (q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) 
+       - (q.get_x() - p.get_x()) * (r.get_y() - q.get_y())
+        #Allocating determinant method given for orientation
 
+       return val
+   
+   def orientation_type (self):
+        '''Generates the corresponding orientation result.
+        '''
+        val = self.determine_orientation(self.p, self.q, self.r)
         if val > 0:
-            return 1 #clockwise turn
+            return 'clockwise'
         elif val < 0:
-            return 2 #anticlockwise turn
+            return 'anticlockwise'
         else:
-            return 0 #points are colinear
+            return 'colinear'
