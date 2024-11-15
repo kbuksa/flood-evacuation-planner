@@ -65,13 +65,29 @@ class MapVisualiser:
         """Set route attribute to Polyline"""
         self.__route_line = route
     
-    def display_map(self):
+    def set_map_boundary(self, user_location):
+        # Extract the user point to get coordinates
+        x_coord = user_location.get_x()
+        y_coord = user_location.get_y()
+
+        # Calculate the 20x20 km boundaries
+        min_x = x_coord - 10000  # 10 km left
+        max_x = x_coord + 10000  # 10 km right
+        min_y = y_coord - 10000  # 10 km downward
+        max_y = y_coord + 10000  # 10 km upward
+
+        return min_x, max_x, min_y, max_y
+
+    def display_map(self, map_boundary):
         """
         Displays the Matplotlib base map, elevation raster, and
         IoW shapefile layers.
 
         Adds a colour bar to describe the elevation raster data
         """
+        # Extract the boundary tuple to get coord values
+        min_x, max_x, min_y, max_y = map_boundary
+        
         # Load map's layers
         base_map, base_map_bounds = self.load_base_map()
         elevation_layer, elevation_bounds = self.load_elevation_raster()
@@ -99,6 +115,10 @@ class MapVisualiser:
         # Plot all markers in self.__point_list as red points
         for point in self.__point_list:
             ax.plot(point.get_x(), point.get_y(), 'ro')
+
+        # Set plot limits using given boundaries
+        ax.set_xlim(min_x, max_x)
+        ax.set_ylim(min_y, max_y)
         
         # Add colour bar explaining the elevation levels
         colour_bar = plt.colorbar(elev_plot, ax=ax, orientation='vertical', 

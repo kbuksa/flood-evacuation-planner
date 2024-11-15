@@ -47,7 +47,8 @@ def main():
 
         # Storing Point objects and displaying map
         map_visualiser.add_point_to_list(user_location)
-        map_visualiser.display_map()
+        map_boundaries = map_visualiser.set_map_boundary(user_location)
+        map_visualiser.display_map(map_boundaries)
 
 if __name__ == "__main__":
     main()
