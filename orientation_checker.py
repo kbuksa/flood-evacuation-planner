@@ -23,8 +23,8 @@ class OrientationChecker:
         '''
         val = self.determine_orientation(self.p, self.q, self.r)
         if val > 0:
-            return 'clockwise'
+            return 'counter-clockwise'
         elif val < 0:
-            return 'anticlockwise'
+            return 'clockwise'
         else:
             return 'colinear'
