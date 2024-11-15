@@ -1,0 +1,336 @@
+# Individual Diary
+
+## Week 1
+
+### Tasks Accomplished This Week
+
+#### Created personal branch
+
+I have created my own branch to work on the assignment tasks in my personal environment.
+
+#### Merged personal branch with main to get updated group diary entry
+
+I have pulled the main branch content into my personal branch to keep it up to date and avoid any potential future merge conflicts.
+
+#### Completed Task 1 code
+
+I have been able to complete task 1 of **"User Input/System Output"**.
+
+I decided to work on this in the *main.py* file as this is a minor feature that would seem to always be the first step to run within the program.
+
+The first step ws to get the user entries of an **easting** and **northing** coordinate within the `main()` function.
+
+Afterwards, I decided to create a variable `location_check` which will take the inputs and run it in a newly created function called `boundary_check(entry_easting, entry_northing)`, which takes the parameters of an easting and northing.
+
+With the user entries, I now also require to compare the coordinates to the boundaries set within the assignment description, which requires the coordinates to be between `(430000, 80000)` and `(465000, 95000)`. I have identified that these coordinates are stored in a *tuple* so I wanted to maintain this structure for these coordinates and for all future ones, for ease. Since these boundaries will never change, I decided to store them in a **constant**, to prevent these values from getting accidentally reassigned at any point. As a result I store the coordinates as:
+
+- `BOUNDARY_MIN = (430000, 80000)`
+- `BOUNDARY_MAX = (465000, 95000)`
+
+Within the `boundary_check` function, I take the user easting & northing input. I have created a variable `in_box` to store a *boolean* value, initiated as `False`. This variable will be returned with a `True` or `False` depending on if the coordinates are inside or outside the box, respectively. I handle the return at the end of the function which returns `in_box`.
+
+I use an *if statement* to check if the *entered easting* value is between the **MINIMUM and MAXIMUM easting** and the *entered northing* value is between the **MINIMUM and MAXIMUM northing**:
+
+```python
+if (BOUNDARY_MIN[0] <= entry_easting <= BOUNDARY_MAX[0]) and (BOUNDARY_MIN[1] <= entry_northing <= BOUNDARY_MAX[1]):
+```
+
+If this statement is true, it changes `in_box` to `True` and therefore the function return will be `True`.
+
+Finally, back in the `main()`, I run another for loop to check the outcome of the boundary and output the appropriate message whether the coordinate entry is within the box or outside, using formatted strings to easily print out the coordinate variable values:
+
+```python
+    if location_check:
+        print(f"The coordinate ({entry_easting},{entry_northing}) is WITHIN the box!")
+    else:
+        print(f"The coordinate ({entry_easting},{entry_northing}) is OUTSIDE the box!")
+```
+
+### Relevant Commits
+
+9a65df757d930e89a159185e842282c9e23651fb - Update README.md to begin group diary.
+
+ef17dee84329af9a25ad230bcc95ea03663036cd - feature: initialising main.py with box boundary constants and setting the main() and boundary_check() functions.
+
+68b85d0903a3667fb3776ec01d460801710f8a88 - feature: Task 1 complete. Takes user easting/northing entries and checks if they are within the boundary. Outputs appropriate message.
+
+737fb4243657a0e533c9838bfbf3620af17f4d17 - fix: changed user input from int() to float() to also accept float entries for coordinates.
+
+## Week 2
+
+### Tasks Accomplished This Week
+
+This week I focused on Task 3 and later updating Task 1 to work correctly with the newly created class system (from task 3), while also cleaning the project code structure to adhere to PEP8 style standards.
+
+#### .gitignore and .gitattributes
+
+At the start of the week (15th Oct... Yes a Tuesday but I count a week from the Tuesday lectures) I wanted to find out how to merge our branches without accidentally merging our individual diaries. I have spent some time trying to create a `.gitignore` and `.gitattribute` files to try and create restrictions when merging from our branches to main and to not include the diary.
+
+#### UserInterface Class
+
+I started working on creating a template for the `UserInterface` class, which will be used throughout the project to handle user inputs and system outputs. I have plans to have this class import the other classes and to use them whenever a user input is required and also handle program outputs (that the user will physically see on screen).
+
+Currently, this class does not have any attributes because it is not designed to create new objects. Instead, it serves as a utility class to be used with other class objects. This can be seen with the Task 1 functions, such as input_location and boundary_check_display, within this class. I have refactored the `input_location` function act as a general method for handling location inputs. I have standardised it so it can be applicable at any stage where the user is required to enter coordinates, not just when their current location is requested. This design choice was made with future scalability in mind, creating a more flexible environment that can easily hold new features or project expansion.
+
+After Yitong completed refactoring the Point class with adding private variables and adding the coordinate in boundary method to Point, I was able to utilise that function within the `boundary_check_display` method in the `UserInterface` class. I would take the parameter `point` which would be the variable that stores the checked Point object and `is_inside_boundary` takes the outcome from the check method. With these parameters, `is_inside_boundary` is the if condition that will output the appropraite message and use `point`'s coordinates to display the coordinates back to the user.
+
+```python
+def boundary_check_display(self, point, is_inside_boundary):
+        """
+        Displays result of the boundary check for Point object
+        
+        Arguments:
+            point (Point object): Point object to be checked
+            is_inside_boundary (bool): outcome of point boundary check
+        """
+        if is_inside_boundary:
+            print(f"The coordinate {point} is WITHIN the box!")
+        else:
+            print(f"The coordinate {point} is OUTSIDE the box!")
+```
+
+#### Updating Point class
+
+Once I merged Yitong's Point class, I noticed that the `__repr__` method would no longer work as it was not updated to handle the private variables,`__x` & `__y`, so I updated that and now we can return the point though a single method. With this change I updated the `is_inside_boundary` method of the `UserInterface` class to only call the `__repr__` method of the point instead of using the separate getters.
+
+```python
+def __repr__(self):
+        """Returns the Point (x, y) in string type."""
+        return f"({self.__x}, {self.__y})"
+```
+
+#### PEP8 Styling
+
+One of the sections we are marked on in this assignment is on our code styling, in this case we are expected to use PEP8 styling. As a result, I have worked on our newly created classes, `UserInterface` and `Point`. There are many features to consider to adhere to PEP8 that needed fixing in our current code. First step was to add *docstrings* into the classes, explaining both the overall class, initialisers and all the methods. These docstrings would be taken from the previous comments made in place (lesson: commenting is ALWAYS useful!). I would explain the attributes, parameters, and methods used for the class and each method. Additionally, I would set up the ruler guideline in my IDE to show the 79 character limit, symbolising the length all lines of code should be, fixing all lines that are past that limit. I remove certain comments that are unnecessary and add new ones where needed.
+
+Throughout the remainder of the project, I have made sure to inform the team to code with PEP8 styling practices to prevent us from having to go back in the future to fix anything, to allow the project to run smoothly.
+
+Example of PEP8 styling in `UserInterface`:
+
+```python
+def input_location(self):
+        """
+        Ask user to input location (Easting & Northing). 
+
+        Returns: 
+            Point(easting, northing) (object).
+        """
+        # Take Easting & Northing inputs
+        easting = float(input("Enter Easting Coordinate: "))
+        northing = float(input("Enter Northing Coordinate: "))
+        return Point(easting, northing) # Return Point object created
+```
+
+#### Refactoring main.py
+
+The final task of the week was to now update the `main()` method in `main.py` to work with the newly created classes. While working on this, I would consider the PEP8 styling as done for the classes. I would greatly reduce the size of `main.py` as it would primarily utilise the classes and get them to work together. I would keep the boundary constants within here to have them used in the coordinate checks. 
+
+I would first set up a `UserInterface` object within the `program_ui` variable. Afterwards I would use its `input_location` method to create a new `Point` object and later have an if statement to only run the check methods if the object exists (was correctly created by the user). This method would successfully use the functions to do the same work a sfrom Task 1 last week, but with the use of clases.
+
+```python
+# Import functions
+from point import Point
+from user_interface import UserInterface
+
+def main():
+    """
+    Main function of program to utilise class methods and attributes.
+
+    Current features implemented:
+    Task 1: Take coordinate input, check if it is within described 
+    boundary, output outcome of if coordinates within boundary.
+
+    Task 3: Utilises classes created for various features of system.
+    Current classes being - Point, UserInterface.
+    """
+
+    # Boundary box coordinates
+    BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
+    BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
+
+    # Initialise UserInterface Class
+    program_ui = UserInterface()
+
+    # Store user location
+    user_location = program_ui.input_location()
+
+    # Conditions run only if user entered a location
+    if user_location:
+        # Run bool function to check if point is in boundary
+        point_check = user_location.is_in_boundary(BOUNDARY_MIN, BOUNDARY_MAX)
+
+        # Display outcome if coordinates are in/out the boundary
+        program_ui.boundary_check_display(user_location, point_check)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### Relevant Commits
+
+86a54b27f2c16414eea0a5ec89bd14cd6cbcaf05 - Update: adding new completions, goals for week 2 and relevant commits into group diary.
+
+7953f09b0ff879cbb3510d0edf6a3d05ac36d10f - fix: removing individual diary from main to make way for fix to prevent individual diaries from being merged from personal branches.
+
+7d6a5d445631dcbb4e32243b55287a5fbf4d5690 - fix: attempting to prevent individual_diary.md merging from personal branches.
+
+dd202799615557ac007191e048822366f4163e3c - Merge branch '24130402': adding the updated main.py code with comments, combining the first group version with my working.
+
+981abe58505579a9c2f548c1c5794026e47ca588 - fix: added \_\_pycache__ to exclude committing class objects created when running program.
+
+829463a40abe0510ca783877dcc1b78cbe9b5ff1 - feature: beginning of creating UI class, adding input_location and created template for boundary_check_display function.
+
+8d2eb138cf7d1d0370179d1cf2c09abd4cdc59fa - feature: creating template for MapVisualiser class.
+
+f55f3a6bdff5455b32cbe64ff8bc789f6d7c601a - Merge branch 'main' into 24130402.
+
+3d4fa0b3a7e62f24446c0d7c6be16fcc9f848ac3 - feature: completed boundary_check_display function using is_in_boundary Point method parameter.
+
+5d0f28e6af717d6e39cca972a6b5fc632d1f3799 - update: Point and UserInterface style updated to follow PEP8 style guidelines.
+
+2c953140d3aa056fad00ad8aee3853f694e3a81a - feature: main.py converted to work with created classes and their methods & attributes. Formatted to adhere to PEP8 style.
+
+## Week 3
+
+### Tasks Accomplished This Week
+
+#### MapVisualiser Update
+
+This week I have returned to working on the `MapVisualiser` class in more detail, focusing on expanding its features to develop working maps. I have begun my attempt at task 5 to make use of the background and elevation rasters, but the final product is still in progress.
+
+I have worked on various features such as expanding the capabilities of the class' `\_\_init__` constructor method by adding required parameters needed by the user, that currently being `base_map` and `elevation_map`, allowing the user to specify what map and elevation they would like to open and display.
+
+Afterwards, I have created two methods to load the background map and the elevation raster to open up using `rasterio` library, where I open the file using `rasterio.open()` and populate the function with the specific file variable (`__base_map` or `__elevation` depending on the map). Once read, I would return the loaded map variable. 
+
+Here is an example of the load_base_map method:
+
+```python
+def load_base_map(self):
+        """
+        Takes the path to the map file and loads it
+        
+        Following good practice to use `with` to open and handle files
+        as taught in lecture, while utilising `rasterio.open()` function
+        to customise the approach.
+        """
+        with rasterio.open(self.__base_map) as bckground:
+            print("CRS of this map is: ", bckground.crs)
+            load_map = bckground.read(1)
+            return load_map
+```
+
+The idea with this is to return the map variable to handle the map outside the `MapVisualiser` class, as I want to create the display feature within the `UserInterface`, therefore I will need to return the load option. I have not yet gotten to expanding the `UserInterface` class.
+
+#### Testing MapVisualiser
+
+Currently, I have created a new file `map_visualiser_test.py` to create a small test environment to experiment how to handle the loaded map method. This method successfully creates a new `MapVisualiser` object, taking the map and elevation file paths as its attributes. With these attributes, I can now call the respective load methods to open the maps.
+
+To display the maps, I have currently used `rasterio.plot.show()` with the repsective loaded map, to display said map. In its current form, I am only able to display one map at a time, but this shows that it is possible.
+
+My future plan for this task is to experiment with combining rasterio and matplotlib libraries to create an overlaying map of the background and elevation. I will need to cinsider how I want to align the two rasters so they are on top of each other correctly and to begin setting boundaries to adhere to the numbers given to us within the assignemnt.
+
+### Relevant Commits
+
+66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
+
+52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+## Week 4
+
+### Tasks Accomplished This Week
+
+#### MapVisualiser and matplotlib
+
+I have continued to work on the `MapVisualiser` class, attempting to now display both the base map and the elevation raster on the same plot. The reason why I chose to go with matplotlib is due to allowing the combination of images (rasters in this case) and vectors. For this assignment, we will be expected to plot points on maps, so using matplotlib would be most suitable. I initally plotted the rasters without converting projections or transforming the plots, to see how the plot would look.
+
+I also decided to use the Isle of Wight shapefile provided as a reference point for myself. This shapefile offered a good guidance to see where the plot should be to match the boundaries for the coordinates.
+
+I have also noticed that when plotting images (rasters), (0,0) coordinates are situated on ther top left of the plot. To get (0,0) to be in the standard position, bottom left, I would need to invert the y-axis.
+
+#### MapVisualiser plotting
+
+To fix the issue of the map, elevation and shapefile not lining up as I would like, I have decided to analyse the file properties. Upon inspecting all the files, I noticed they share very similar bound extents that they get plotted at. I have learnt that these bounds are automatically utilised when plotted, hence the polygon layer of the Isle being in the correct position.
+
+Meanwhile, image plots in matplotlib get set at the default (0,0) coordinate, and their pre-determined bounds in the file data do not get used automatically. As a result, I was required to return the bounds of the files, like seen in the base map method example:
+
+```python
+def load_base_map(self):
+        """
+        Takes the path to the map file and loads it
+        
+        Following good practice to use `with` to open and handle files
+        as taught in lecture, while utilising `rasterio.open()` function
+        to customise the approach.
+        """
+        with rasterio.open(self.__base_map) as src:
+            print("CRS of tiff base map is: ", src.crs)
+            transform = src.transform
+            print("Transform from TIFF (should reflect .tfw if read):",
+                   transform)          
+            load_map = src.read(1)
+            print("basemap bounds: ", src.bounds)
+            base_map_extent = src.bounds  # Get the map extent bounds
+            return load_map, base_map_extent
+```
+
+With the boundaries of the map and elevation raster now returned, I am able to now manipulate the plots:
+
+```python
+# ...
+
+base_map, base_map_bounds = new_map.load_base_map()
+
+# ...
+
+base_plot = ax.imshow(base_map, cmap='gray', 
+                          extent=(base_map_bounds[0], base_map_bounds[2],
+                                  base_map_bounds[1], base_map_bounds[3]))
+```
+
+Setting the extents manually into the plots have now helped me line up the map, elevation and shapefile correctly.
+
+#### Colour bar for elevation plot
+
+Currently, I have added the colour bar to define the various colour gradients, what height (m) it symbolises and how it looks on the map. I decided to add it to be to the right of the map and vertical to avoid cluttering the plot with extra information, away from the x- and y- axis information.
+
+```python
+# Add colour bar explaining the elevation levels
+    colour_bar = plt.colorbar(elev_plot, ax=ax, orientation='vertical', 
+                              shrink=0.5, pad=0.05)
+    colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
+```
+
+### Relevant Commits
+
+163301a65f3be90fef4b68f45a2b70c88a3f07d6 - feature: using matplotlib to plot base map and elevation on same plot. Added isle .shp file to use as reference. Maps require readjusting their plot extent as they are not aligned with shapefile (correct location).
+
+c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
+
+f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
+
+## Week 5
+
+### Tasks Accomplished This Week
+
+#### map_visualiser_test.py code transformed into MapVisualiser method
+
+This week I have worked on converting `map_visualiser_test.py` code to now act as a `MapVisualiser` class method to display a map. I was able to maintain the overall structure of the code when converting it into the method.
+
+When calling the other methods in `MapVisualiser`, I now was able to utilise `self` since the method is calling on another method within the same class.
+
+Additionally, I have reduced the `print()` test code lines within `load_base_map()`, `load_elevation_raster` and `load_shapefile()` methods, so it no longer clutters the terminal prints that actually will be required to be seen for the program to run.
+
+With the remaining code required to set up the plot using the required maps, rasters and vectors, I want to separate that to store it within the `main.py` file.
+
+#### main.py file update to handle MapVisualiser
+
+I now added the functionality of `MapVisualiser` to be handled within the `main()` function. Here I use variables that store the paths to the respective rasters and vectors required for the plot and call on them to create the new `MapVisualiser` object.
+
+I then added the functionality to load the new map from `MapVisualiser` after the user has entered their location (only if their entered location passes all the prerequisites from previous tasks)
+
+### Relevant Commits
+
+a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
+
+1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.

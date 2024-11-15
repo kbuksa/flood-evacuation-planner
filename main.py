@@ -1,6 +1,7 @@
 # Import functions
 from point import Point
 from user_interface import UserInterface
+from map_visualiser import MapVisualiser
 
 def main():
     """
@@ -12,14 +13,22 @@ def main():
 
     Task 3: Utilises classes created for various features of system.
     Current classes being - Point, UserInterface.
+
+    Task 5: Loading the base map, elevation raster and shapefile onto
+    a plot, overlaying one another correctly
     """
+    # File paths for base map, elevation, and shapefile
+    map_file = "./Material/background/raster-50k_2724246.tif"
+    elevation_file = "./Material/elevation/SZ.asc"
+    shapefile_iow = "./Material/shape/isle_of_wight.shp"
 
     # Boundary box coordinates
     BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
     BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
 
-    # Initialise UserInterface Class
+    # Initialise classes
     program_ui = UserInterface()
+    map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
     # Store user location
     user_location = program_ui.input_location()
@@ -32,6 +41,9 @@ def main():
         # Display outcome if coordinates are in/out the boundary
         program_ui.boundary_check_display(user_location, point_check)
 
+        # Storing Point objects and displaying map
+        map_visualiser.add_point_to_list(user_location)
+        map_visualiser.display_map()
 
 if __name__ == "__main__":
     main()
