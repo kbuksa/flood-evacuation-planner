@@ -41,6 +41,10 @@ def main():
         # Display outcome if coordinates are in/out the boundary
         program_ui.boundary_check_display(user_location, point_check)
 
+        if not point_check:
+            print("Entered location  outside set boundaries: Program exiting")
+            quit()
+
         # Storing Point objects and displaying map
         map_visualiser.add_point_to_list(user_location)
         map_visualiser.display_map()
