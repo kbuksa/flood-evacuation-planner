@@ -6,8 +6,7 @@ class OrientationChecker:
         """
         Ask user for p, q and r coordinates from the UserInterface class. 
         """
-        self.ui = UserInterface()
-        self.p, self.q, self.r = self.ui.input_triplet_points()
+        pass
        
    
    def determine_orientation(self, p,q,r):
