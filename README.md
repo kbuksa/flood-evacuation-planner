@@ -113,6 +113,9 @@
 
 - Refined Task 2 (renamed to `orientation.py`) and Task 3 (renamed to `orientation_checker`) 
   to be more functional for users to input their coordinates.
+- Updated `MapVisualiser` class to handle base map and elevation raster files within its object methods.
+- Updated `MapVisualiser` methods, `load_base_map` and `load_elevation_raster` to take the assigned files and load the maps to a variable.
+- Created a complimentary `map_visualiser_test.py` to experiment with the `MapVisualiser` class, currently successfully created a test to successfully load and display the base map and elevation, however only completed it to display each individually.
 
 ### Goals for Next Week
   
@@ -129,3 +132,84 @@
   to input their coordinates. also, renamed orientation.py to 
   orientation_checker.py and edited the code design for users to enter 
   their coordinates.
+
+#### 24130402 Branch
+
+- 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
+- 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+## Week 4
+
+### Tasks Accomplished This Week
+
+- Used Rasterio to read and display the Isle of Wight base map and elevation rasters
+- Plot the Isle of Wight polygon vector file onto matplotlib
+- Plot the Isle of Wight base map and elevation raster into matplotlib
+  - Have the elevation raster overlay the basemap at an acceptable transparency level
+  - Use suitable designs to display the basemap and elevation for easy reading
+- Adjust the projection of the base map and elevation to be in the desired coordinate boundary
+  - Line up with the isle's shapefile
+- Adjust the plots axes to correctly position the rasters and vectors.
+- Create a colour bar to describe the elevation levels
+
+- Executed Task 4: 
+  - Created a ConvexHull class consisting of:
+    - Read and Write CSV file functions to read the x and y coordinates from input.csv;
+    - Following the given pseudocode, I attempted to design a code on the gift wrapping algorithm;
+    - Then, I created PlotConvexHull function for visualiation of the conves hull
+    - Finally, this was all called in the main program
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot
+- Create feature to add the created point by user onto the map, at the correct coordinate point
+- Decide which class to use to display the map plots (`MapVisualiser` or `UserInterface` class)
+  - Update the respective class with the code needed to plot graphs (use `map_visualiser_test.py` as template for code)
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+163301a65f3be90fef4b68f45a2b70c88a3f07d6 - feature: using matplotlib to plot base map and elevation on same plot. Added isle .shp file to use as reference. Maps require readjusting their plot extent as they are not aligned with shapefile (correct location).
+
+c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
+
+f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
+
+#### 24169591---azra Branch
+
+- e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
+
+## Week 5
+
+### Tasks Accomplished This Week
+
+- Converted `map_visualiser_test.py` code into a working method to be used with `MapVisualiser` class.
+  - Allows the plotting a base map, overlay it with an elevation raster and IoW shapefile
+- Added use of `MapVisualiser` into `main.py` to plot a map with elevation and shapefile
+  - Map generated only if the user input and functionality from previous tasks is successful
+- Edited 'convex_hull.py' code for the CSV to be read.
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot.
+- Add user input location to be plotted into the map if it passes the point checks.
+- Identify how to tackle future tasks.
+- Merge current work into main branch.
+- Complete ConvexHull class.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
+
+1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.
+
+#### 24169591---azra Branch
+
+- 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
+
+- b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
+
+- 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
