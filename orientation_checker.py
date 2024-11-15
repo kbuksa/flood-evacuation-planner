@@ -13,8 +13,7 @@ class OrientationChecker:
        '''
         Creating a class to check the triplet orientation.
         ''' 
-       val = (q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) 
-       - (q.get_x() - p.get_x()) * (r.get_y() - q.get_y())
+       val = (q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) - (q.get_x() - p.get_x()) * (r.get_y() - q.get_y())
         #Allocating determinant method given for orientation
 
        return val
