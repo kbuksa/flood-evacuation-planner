@@ -12,6 +12,10 @@ class OrientationChecker:
    def determine_orientation(self, p,q,r):
        '''
         Creating a class to check the triplet orientation.
+        Returns orientation type of p, q, and r:
+        val > 0: counter-clockwise
+        val < 0: clockwise
+        val = 0: colinear
         ''' 
        val = (q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) - (q.get_x() - p.get_x()) * (r.get_y() - q.get_y())
         #Allocating determinant method given for orientation
