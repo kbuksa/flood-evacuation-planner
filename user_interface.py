@@ -6,6 +6,7 @@ class UserInterface():
         User to enter three points (p, q, r) as x,y coordinates.
         Returns the points as Point objects
         '''
+        # Assigning points p, q, and r
         print("Enter the coordinates for point p (x,y):")
         p_x = float(input("Enter the x-coordinate of point p: "))
         p_y = float(input("Enter the y-coordinate of point p: "))
