@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 
 
 class Plotter:
-    def __init__(self, points, hull, title="Convex Hull Visualization"):
+    def __init__(self, points, hull, title="Convex Hull Visualisation"):
         self.points = points
         self.hull = hull
         self.title = title
