@@ -2,6 +2,7 @@ import rasterio
 import rasterio.windows
 import geopandas as gpd
 import matplotlib.pyplot as plt
+from matplotlib.patches import Circle
 from point import Point
 
 class MapVisualiser:
@@ -122,12 +123,21 @@ class MapVisualiser:
                               extent=(base_map_bounds[0], base_map_bounds[2],
                                       base_map_bounds[1], base_map_bounds[3]))
         
+        # Create a circle patch for clipping & plots using map coords
+        circle = Circle((self.__point_list[0].get_x(), 
+                         self.__point_list[0].get_y()),
+                         radius=self.__buffer_radius,
+                         transform=ax.transData)
+        
         # Overlay the elevation raster with transparency
         elev_plot = ax.imshow(elevation_layer, cmap='terrain', alpha=0.6, 
                               extent=(elevation_bounds[0], 
                                       elevation_bounds[2],
                                       elevation_bounds[1], 
                                       elevation_bounds[3]))
+        
+        # Clips the elevation plot to only show within set circle (mask)
+        elev_plot.set_clip_path(circle)
         
         # Overlay the shapefile 
         shape_data.plot(ax=ax, edgecolor="blue", 
