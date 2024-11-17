@@ -19,7 +19,7 @@
 - Complete at the minimum task 1 as a team to learn how to cooperate on GitHub. (COMPLETE)
 - Find an optimal solution to the tasks.
 - Taking the initial task 1 code to refactor and explain the workflow in more detail by merging the best pieces of code from different people together into one complete product.
-- Complete task 2 - triplet orientation.
+- Complete task 2 - triplet orientation (COMPLETE).
 - Begin working on creating respective classes required for the project.
 - Attempt to actively distribute future tasks between the team.
 
@@ -32,3 +32,184 @@
 - 68b85d0903a3667fb3776ec01d460801710f8a88 - fix: changed user input from int() to float() to also accept float entries for coordinates.
 - 146d084586211b05fdfcbcece2aeabe666309666 - Merge branch 'main' of https://github.com/CEGE0096/assignment-team-gecko into 24130402.
   - Completing merge conflicts with main branch and personal branch to combine branch solution with main branch solution.
+
+#### 24169591---azra Branch
+3f5daa520178e54f427a4239e1eda1e049cb1b18 update: Week 1 Individual Diary.
+- 874ba241876db09a9b18d620398458b28b8a0585 feat: set up def main on main.py.
+- 8a124c495695e78986c6b0b85a5815c190e2a76c feat: added location point check.
+- 213ad3fe8fd673ad7704222531d428ac5a6bcd4a style: remove empty line.
+- 8292b666e8ad5619642eab49f950e687c35fd0e1 update: completed week 1 Individual 
+  Diary.
+- 479e531001c45be2a82a7c656f46bb168d7ec1ae refactor: redesigned the code. 
+  I gave the range of x and y values together in one if statement so that the 
+  users should read one output instead of 2 initial messages if the point lies 
+  inside the box.
+
+## Week 2
+
+### Tasks Accomplished This Week
+
+- Updated `Point` class:
+  - Make use of private attributes - `self.__x` and `self.__y`.
+  - Set up getter methods `get_x` and `get_y` to be able to call the attributes outside the class.
+  - Transferred the function to check if a coordiante is inside the set boundary to be within the Point class to store methods in relevant files: `is_in_boundary(self, boundary_min, boundary_max)`.
+- Created `UserInterface` class:
+  - Main role will be to handle all user input and all system outputs.
+  - Transferred `input_location` function from main.py to be handled as method in class and return a `Point` object with the entered coordinates.
+    - Shows the interdependence of classes.
+  - Created the `boundary_check_display` function out of the output code from Task 1 to handle appropriate print statement depending on the outcome of Point's `is_in_boundary()` method
+- Created `MapVisualiser` class, currently a template for future work:
+  - Created potential attributes for class that may be useful:
+    - base_map variable;
+    - elevation variable;
+    - point list (creating an environemnt where multiple points may need to be stored, taking into account potential future scaleability of project);
+    - route_line variable.
+  - Placeholder methods created to:
+    - Load base map and elevation;
+    - Add points to list (such as current user location);
+    - Set route from user location to highest ground.
+- Updated main.py and `main()` function to now make use of the newly created.
+  - The I/O features work like in task 1 but now functionalities spread across multiple files, classes and methods.
+  - Cleaned up to reduce code clustering.
+- Updated styling of all files to adhere to PEP8 styling.
+  - Added docstrings and relevant comments.
+  - Set restriction to all lines of code to be max 79 chars.
+- Completed Task 2: Triplet Orientation.
+- Created `OrientationChecker` class:
+  - Derived from the `orientation` function.
+
+### Goals for Next Week
+
+- Continue with Task 3 to create any remaining classes that may prove to be useful for our project.
+  - One idea we have is to create a PolyLine class, to work similar to the Point class but to store an object that can draw a route that may prove useful for later shortest route features.
+- Begin figuring out how to load and display maps and points on said maps (Task 5).
+- Go back to existing classes and add/modify methods.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+- 981abe58505579a9c2f548c1c5794026e47ca588 - fix: added \_\_pycache__ to exclude committing class objects created when running program.
+- 829463a40abe0510ca783877dcc1b78cbe9b5ff1 - feature: beginning of creating UI class, adding input_location and created template for boundary_check_display function.
+- 8d2eb138cf7d1d0370179d1cf2c09abd4cdc59fa - feature: creating template for MapVisualiser class.
+- 3d4fa0b3a7e62f24446c0d7c6be16fcc9f848ac3 - feature: completed boundary_check_display function using is_in_boundary Point method parameter.
+- 5d0f28e6af717d6e39cca972a6b5fc632d1f3799 - update: Point and UserInterface style updated to follow PEP8 style guidelines.
+- 2c953140d3aa056fad00ad8aee3853f694e3a81a - feature: main.py converted to work with created classes and their methods & attributes. Formatted to adhere to PEP8 style.
+
+#### 24169591---azra Branch
+- 6bc79ec038b76a14d9943d88c21d2e2b99afa88b refactor: redesigned the code 
+  from if to elif (lines 7 and 32) to change the conditional statement and 
+  print valid results as is required from the assignment.
+- 4c3fd9e748e93a33906842567fb62ce64564b570 refactor: redesigned the code 
+  from if to elif (lines 7 and 32) to change the conditional statement and 
+  print valid results as is required from the assignment.
+- 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file 
+  for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
+- e04caed34e654faed0b35220106b0a366fb3e58c Merge branch 'main' into '24169591---azra'
+
+## Week 3
+
+### Tasks Accomplished This Week
+
+- Refined Task 2 (renamed to `orientation.py`) and Task 3 (renamed to `orientation_checker`) 
+  to be more functional for users to input their coordinates.
+- Updated `MapVisualiser` class to handle base map and elevation raster files within its object methods.
+- Updated `MapVisualiser` methods, `load_base_map` and `load_elevation_raster` to take the assigned files and load the maps to a variable.
+- Created a complimentary `map_visualiser_test.py` to experiment with the `MapVisualiser` class, currently successfully created a test to successfully load and display the base map and elevation, however only completed it to display each individually.
+
+### Goals for Next Week
+  
+- Begin allocation of remaining tasks among group members (starting from Task 4)
+
+### Relevant Commits
+
+#### 24169591---azra Branch
+- 5124e457a4c756c95b50951842519f85ac8a4155 update: renamed individual diary 
+  to have own student name included. Added orientation_test file to 
+  test orientation function.
+- f75ed89d50e0f168191ca9fcba9e7c760c1e64fb refactor: renamed 
+  orientation_test.py to orientation.py and redesigned the code to enable user 
+  to input their coordinates. also, renamed orientation.py to 
+  orientation_checker.py and edited the code design for users to enter 
+  their coordinates.
+
+#### 24130402 Branch
+
+- 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
+- 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+## Week 4
+
+### Tasks Accomplished This Week
+
+- Used Rasterio to read and display the Isle of Wight base map and elevation rasters
+- Plot the Isle of Wight polygon vector file onto matplotlib
+- Plot the Isle of Wight base map and elevation raster into matplotlib
+  - Have the elevation raster overlay the basemap at an acceptable transparency level
+  - Use suitable designs to display the basemap and elevation for easy reading
+- Adjust the projection of the base map and elevation to be in the desired coordinate boundary
+  - Line up with the isle's shapefile
+- Adjust the plots axes to correctly position the rasters and vectors.
+- Create a colour bar to describe the elevation levels
+
+- Executed Task 4: 
+  - Created a ConvexHull class consisting of:
+    - Read and Write CSV file functions to read the x and y coordinates from input.csv;
+    - Following the given pseudocode, I attempted to design a code on the gift wrapping algorithm;
+    - Then, I created PlotConvexHull function for visualiation of the conves hull
+    - Finally, this was all called in the main program
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot
+- Create feature to add the created point by user onto the map, at the correct coordinate point
+- Decide which class to use to display the map plots (`MapVisualiser` or `UserInterface` class)
+  - Update the respective class with the code needed to plot graphs (use `map_visualiser_test.py` as template for code)
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+163301a65f3be90fef4b68f45a2b70c88a3f07d6 - feature: using matplotlib to plot base map and elevation on same plot. Added isle .shp file to use as reference. Maps require readjusting their plot extent as they are not aligned with shapefile (correct location).
+
+c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
+
+f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
+
+#### 24169591---azra Branch
+
+- e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
+
+## Week 5
+
+### Tasks Accomplished This Week
+
+- Converted `map_visualiser_test.py` code into a working method to be used with `MapVisualiser` class.
+  - Allows the plotting a base map, overlay it with an elevation raster and IoW shapefile
+- Added use of `MapVisualiser` into `main.py` to plot a map with elevation and shapefile
+  - Map generated only if the user input and functionality from previous tasks is successful
+- Edited 'convex_hull.py' code for the CSV to be read.
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot.
+- Add user input location to be plotted into the map if it passes the point checks.
+- Identify how to tackle future tasks.
+- Merge current work into main branch.
+- Complete ConvexHull class.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
+
+1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.
+
+#### 24169591---azra Branch
+
+- 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
+
+- b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
+
+- 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function

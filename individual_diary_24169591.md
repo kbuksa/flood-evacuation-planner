@@ -74,7 +74,7 @@
 - 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file 
   for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
 
-  ## Week 3
+## Week 3
 
 ### Tasks Accomplished This Week
 - Refined Task 2 and 3:

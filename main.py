@@ -4,8 +4,7 @@ from orientation_checker import OrientationChecker
 from map_visualiser import MapVisualiser
 
 def main():
-    print("Hello World!")
-
+        
     """
     Main function of program to utilise class methods and attributes.
 
