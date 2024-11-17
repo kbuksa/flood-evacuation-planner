@@ -2,20 +2,20 @@ import matplotlib.pyplot as plt
 
 
 class Plotter:
-    def __init__(self, points, hull, title="Convex Hull Visualization"):
+    def __init__(self, points, hull, title="Convex Hull Visualisation"):
         self.points = points
         self.hull = hull
         self.title = title
 
     def plot(self):
         # Unpack points into x and y coordinates for easy plotting
-        x_points = [p.x for p in self.points]
-        y_points = [p.y for p in self.points]
+        x_points = [p.get_x() for p in self.points]
+        y_points = [p.get_y() for p in self.points]
 
         # Create the hull's x and y coordinates, making sure to close the hull by connecting the last point to the first
         hull_points = self.hull + [self.hull[0]]
-        x_hull = [p.x for p in hull_points]
-        y_hull = [p.y for p in hull_points]
+        x_hull = [p.get_x() for p in hull_points]
+        y_hull = [p.get_y() for p in hull_points]
 
         # Create the plot
         plt.figure(figsize=(8, 8))
@@ -24,7 +24,9 @@ class Plotter:
 
         # Annotate each point with its coordinates
         for i, point in enumerate(self.points):
-            plt.annotate(f"({int(point.x)},{int(point.y)})", (point.x, point.y), textcoords="offset points", xytext=(0,5), ha='center')
+            plt.annotate(f"({int(point.get_x())},{int(point.get_y())})", 
+                         (point.get_x(), point.get_y()), 
+                         textcoords="offset points", xytext=(0,5), ha='center')
 
         # Title and labels
         plt.title(self.title)

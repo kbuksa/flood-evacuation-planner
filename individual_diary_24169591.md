@@ -93,3 +93,34 @@
   to input their coordinates. also, renamed orientation.py to 
   orientation_checker.py and edited the code design for users to enter 
   their coordinates.
+
+## Week 4
+
+### Tasks Accomplished This Week
+- Executed Task 4: 
+  - Created a ConvexHull class consisting of:
+    - Read and Write CSV file functions to read the x and y coordinates from input.csv;
+    - Following the given pseudocode, I attempted to design a code on the gift wrapping algorithm;
+    - Then, I created PlotConvexHull function for visualiation of the conves hull
+    - Finally, this was all called in the main program
+  - It is important to note that I given the complexity of this task and as a complete beginner, I had to utilise generative AI to assist with the debugging in the code design and execution from the given pseudocode.
+  - Additonally, at this stage the task prints the message: "No points to process" indicating that input.csv could not be read hence this problem will be attempted to be fixed in this same week. Therefore, having the convex hull plots in output.csv.
+
+
+### Relevant Commits
+
+- e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
+
+## Week 5
+
+### Tasks Accomplished This Week
+- Edited Task 4: 
+  - The CSV reader with using try commands to attempt to read the input coordinates from input.csv
+    - With the aid of Gen AI for debugging (i.eprinting commands), i found a way to specify the file path of input.csv using 'assignment-team-gecko/input.csv'.
+  - Current issue is with the gift wrapping code design where the orientation is not working as it should, will follow up on the matter this week.
+
+### Relevant Commits
+
+- 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
+- b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
+- 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
