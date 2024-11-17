@@ -12,6 +12,7 @@ class MapVisualiser:
         self.__shapefile = shapefile    # Optional path to shapefile
         self.__point_list = [] # Store markers on the map
         self.__route_line = None # Store the route from point to desired place
+        self.__buffer_radius = 5000 # the elevation raster buffer 5x5 km^2
     
 
 
@@ -39,11 +40,25 @@ class MapVisualiser:
         as taught in lecture, while utilising `rasterio.open()` function
         to customise the approach.
         """
+        # Sets the buffer radius
+        buffer_bounds = (
+            self.__point_list[0].get_x() - self.__buffer_radius,
+            self.__point_list[0].get_y() - self.__buffer_radius,
+            self.__point_list[0].get_x() + self.__buffer_radius,
+            self.__point_list[0].get_y() + self.__buffer_radius,
+        )
+
         with rasterio.open(self.__elevation) as src:
-            load_elevation = src.read(1)
+            # Set elevation raster bounds to 5km x 5km for buffer
+            buffer_window = rasterio.windows.from_bounds(
+                left=buffer_bounds[0], bottom=buffer_bounds[1], 
+                right=buffer_bounds[2], top=buffer_bounds[3], 
+                transform=src.transform
+            )
+            load_elevation = src.read(1, window=buffer_window)
 
             # Get the raster extent bounds to use to plot correctly
-            elevation_raster_extent = src.bounds
+            elevation_raster_extent = buffer_bounds
             return load_elevation, elevation_raster_extent
         
         
