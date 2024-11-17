@@ -30,16 +30,13 @@ def main():
     BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
     BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
 
-    # Get the triplet points (p, q, r) from user via the UI
-    p, q, r = program_ui.input_triplet_points()
-
     # Initialise classes
     program_ui = UserInterface()
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
-    # Initialise UserInterface Class
-    program_ui = UserInterface()
+    # Get the triplet points (p, q, r) from user via the UI
+    p, q, r = program_ui.input_triplet_points()
 
     # Store user location
     user_location = program_ui.input_location()
