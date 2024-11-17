@@ -1,6 +1,7 @@
 from point import Point
 from user_interface import UserInterface
 from orientation_checker import OrientationChecker
+from map_visualiser import MapVisualiser
 
 def main():
     print("Hello World!")
@@ -17,23 +18,32 @@ def main():
 
     Task 3: Utilises classes created for various features of system.
     Current classes being - Point, UserInterface, OrientationChecker.
+    
+    Task 5: Loading the base map, elevation raster and shapefile onto
+    a plot, overlaying one another correctly
     """
+    # File paths for base map, elevation, and shapefile
+    map_file = "./Material/background/raster-50k_2724246.tif"
+    elevation_file = "./Material/elevation/SZ.asc"
+    shapefile_iow = "./Material/shape/isle_of_wight.shp"
 
     # Boundary box coordinates
     BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
     BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
+
+    # Get the triplet points (p, q, r) from user via the UI
+    p, q, r = program_ui.input_triplet_points()
+
+    # Initialise classes
+    program_ui = UserInterface()
+    orientation_checker = OrientationChecker()
+    map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
     # Initialise UserInterface Class
     program_ui = UserInterface()
 
     # Store user location
     user_location = program_ui.input_location()
-
-    # Instance of OrientationChecker class
-    orientation_checker = OrientationChecker()
-
-    # Obtain the orientation result
-    orientation_result = orientation_checker.orientation_type()
 
     # Conditions run only if user entered a location
     if user_location:
@@ -42,11 +52,17 @@ def main():
 
         # Display outcome if coordinates are in/out the boundary
         program_ui.boundary_check_display(user_location, point_check)
-        
 
-    # Prints upon user input of triplet points
-    if orientation_checker:
-        print (f"The points p, q, and r form a {orientation_result} turn.")
+        # Obtain the orientation result
+        orientation_result = orientation_checker.orientation_type(p, q, r)
+        
+        # Prints the orientation result based on the input points
+        print(f"The points p, q, and r form a {orientation_result} turn.")
+
+        # Storing Point objects and displaying map
+        map_visualiser.add_point_to_list(user_location)
+        map_visualiser.display_map()
+        
 
 if __name__ == "__main__":
     main()
