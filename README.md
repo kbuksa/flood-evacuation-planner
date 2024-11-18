@@ -213,3 +213,36 @@ a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_t
 - b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
 
 - 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
+
+## Week 6
+
+### Tasks Accomplished This Week
+
+- Added feature to plot the user point as a red point IF it is within the required boundary.
+- Created the map plot to be 20km x 20km with the user point at the centre of the plot.
+- Converted the raster file to only load in a 5km x 5km window with the user point as the centre
+- Clipped the raster elevation to be shown at a 5km radius around the user point;
+  - User point acts as the centre of the elevation raster.
+- Fixed minor issue in main method with methods being called in program before the object creation & added the correct number of parameters to `OrientationChecker`'s `orientation_type(p, q, r)` method.
+
+### Goals for Next Week
+  
+- Find and plot the highest point within the 5km raster buffer from the user location point
+- Clean program's styling to adhere to PEP8.
+- Add more informative docstring descriptions of methods
+- Create `Geometry` class to act as parent class to vector classes (`Point` and any potential future classes)
+  - Create a legend to display the plot's name and symbol.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+9d94d8cccc4ff9c381af7ca611af9a7dba063920 - Feature: utilised user input to store it in MapVisualiser object and load it onto map.
+
+6f625bd11edf760eeb45ebd2e488007e7f3b2224 - Fix: added function to plot a 20km x 20km map with the user point in the centre.
+
+6346922a6e4c5d10eb74ec20d3df280941a9fff5 - feature TODO: converted the raster data to open up in a 5x5 km window (currently not a circular buffer; to work on).
+
+f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
+
+04992f839ac512bd0c19ac7b6ebd0d2c90b03c0a (main branch) - Fix: corrected merge mistakes. added correct parameters to orientationChecker. re-ordered code in main.py so that it runs in correct order (initialising classes before calling class methods).
