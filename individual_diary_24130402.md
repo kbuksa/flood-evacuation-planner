@@ -394,8 +394,72 @@ After plotting all the maps, rasters and points, I then use these coordinates to
 
 When running the program, it creates a plot with the map, raster and IoW shapefile, along with the user point at the centre and the plot boundary being 20km x 20km.
 
+#### Elevation raster buffer 5km window around user point
+
+I have now started to extend the map feature to encompass task 6's features. The current aim was to expand on the `MapVisualiser` features to display the elevation raster only in a radius of 5km around the user point.
+
+The first step was to create a new attribute for `MapVisualiser` called `self.__buffer_radius` to store the constant radius size of 5km (5000 in the program due to having 1000px = 1km).
+
+Within `load_elevation_raster()` I use a tuple variable `buffer_bounds` to store the minimum and maximum x- and y- axes that the buffer should encompass. I am using the user location stores in `self.__point_list` list as the coordinates to reference these bounds:
+
+```python
+# Sets the buffer radius
+    buffer_bounds = (
+        self.__point_list[0].get_x() - self.__buffer_radius,
+        self.__point_list[0].get_y() - self.__buffer_radius,
+        self.__point_list[0].get_x() + self.__buffer_radius,
+        self.__point_list[0].get_y() + self.__buffer_radius,
+    )
+```
+
+Then, I create create a window using Rasterio's `Window` class, making use of the `buffer_bounds` values to set them as the window's boundaries:
+
+```python
+# Set elevation raster bounds to 5km x 5km for buffer
+    buffer_window = rasterio.windows.from_bounds(
+        left=buffer_bounds[0], bottom=buffer_bounds[1], 
+        right=buffer_bounds[2], top=buffer_bounds[3], 
+        transform=src.transform
+    )
+    load_elevation = src.read(1, window=buffer_window)
+```
+
+This makes sure that the elevation raster is only loaded at a 5km x 5km plot, with the user location point situated at the centre of the buffer.
+
+I then change the return variable I used for the bounds, to now return the `buffer_bounds` values.
+
+This code currently only created a 5km x 5km window plot, which was a good start but the next step is to convert the window plot to be a 5km radius around the centre point.
+
+#### Creating the 5km elevation raster radius around location point
+
+I now needed to expand on the 5km x 5km window plot of the elevation raster to convert it to be a radius. Since it needs to be a radius, I have found in the matplotlib's documentation that its `patches` sub-module has a class called `Circle` which allows me to create a circle on the plot.
+
+As a result, I used this new circle feature in `display_map()` method, creating a circle with the centre point being the user location stored inside `self.__point_list` and plotting the radius to be `self.__buffer_radius`, finally setting `transform=ax.transData`, which makes sure that the coordinates reference system is the same that is used throughout the plot, to maintain the same distance system used:
+
+```python
+# Create a circle patch for clipping & plots using map coords
+    circle = Circle((self.__point_list[0].get_x(), 
+                        self.__point_list[0].get_y()),
+                        radius=self.__buffer_radius,
+                        transform=ax.transData)
+```
+Finally, I take the loaded elevation raster that was plotted and clip it using the circle boundary, only keeping the elevation layer that is inside the set circle.
+
+```python
+# Clips the elevation plot to only show within set circle (mask)
+elev_plot.set_clip_path(circle)
+```
+
+As a result, the elevation layer is now plotted within a 5km radius around the user point, while anything outside that 5km radius only shows the base map.
+
 ### Relevant Commits
 
 9d94d8cccc4ff9c381af7ca611af9a7dba063920 - Feature: utilised user input to store it in MapVisualiser object and load it onto map.
 
 6f625bd11edf760eeb45ebd2e488007e7f3b2224 - Fix: added function to plot a 20km x 20km map with the user point in the centre.
+
+6346922a6e4c5d10eb74ec20d3df280941a9fff5 - feature TODO: converted the raster data to open up in a 5x5 km window (currently not a circular buffer; to work on).
+
+f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
+
+
