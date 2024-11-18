@@ -452,6 +452,27 @@ elev_plot.set_clip_path(circle)
 
 As a result, the elevation layer is now plotted within a 5km radius around the user point, while anything outside that 5km radius only shows the base map.
 
+#### Fixing main branch code which caused errors
+
+During one of our routine merges into the main branch - the group collaboration branch - we have encountered some errors due to some merge conflict errors.
+
+The issues occurred within the main branch's `main.py` and `orientation_checker.py` files.
+
+In `main.py` `main()` function, I had to re order the code which makes use of the `OrientationChecker` and `UserInterface` methods. There were lines of code that utilise the `UserInterface`'s `input_triplet_points()` method, however it was called before the actual `Userinterface` object was created. To fix this, I moved the line to run after `program_ui` object's creation.
+
+Additionally, there was a duplicate creation of the `program_ui` object code, so I deleted one to only keep 1 object.
+
+Finally, there was an error when running this code in `main()`:
+
+```python
+# Obtain the orientation result
+    orientation_result = orientation_checker.orientation_type(p, q, r)
+```
+
+The error was inside the `OrientationChecker` class, where the method `orientation_type()` did not take any parameters while inside `main()` 3 arguments were given (p, q, r). The fix was simple and I added the 3 missing arguments inot the method.
+
+Finally, I did minor fixes of the code styling to adhere to PEP8 python styling.
+
 ### Relevant Commits
 
 9d94d8cccc4ff9c381af7ca611af9a7dba063920 - Feature: utilised user input to store it in MapVisualiser object and load it onto map.
@@ -462,4 +483,4 @@ As a result, the elevation layer is now plotted within a 5km radius around the u
 
 f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
 
-
+04992f839ac512bd0c19ac7b6ebd0d2c90b03c0a (main branch) - Fix: corrected merge mistakes. added correct parameters to orientationChecker. re-ordered code in main.py so that it runs in correct order (initialising classes before calling class methods).
