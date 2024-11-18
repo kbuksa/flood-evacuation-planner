@@ -484,3 +484,5 @@ Finally, I did minor fixes of the code styling to adhere to PEP8 python styling.
 f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
 
 04992f839ac512bd0c19ac7b6ebd0d2c90b03c0a (main branch) - Fix: corrected merge mistakes. added correct parameters to orientationChecker. re-ordered code in main.py so that it runs in correct order (initialising classes before calling class methods).
+
+6477017ac9d4729efadb90a179c070e07b715420 (main branch) - Merge branch '24130402' - Resolved conflicts in main(). Added updated map plot with user location and raster radius, along with new 20x20 km map plot.
