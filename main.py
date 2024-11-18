@@ -35,9 +35,6 @@ def main():
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
-    # Get the triplet points (p, q, r) from user via the UI
-    p, q, r = program_ui.input_triplet_points()
-
     # Store user location
     user_location = program_ui.input_location()
 
@@ -49,6 +46,13 @@ def main():
         # Display outcome if coordinates are in/out the boundary
         program_ui.boundary_check_display(user_location, point_check)
 
+        if not point_check:
+            print("Entered location  outside set boundaries: Program exiting")
+            quit()
+        
+        # Get the triplet points (p, q, r) from user via the UI
+        p, q, r = program_ui.input_triplet_points()
+
         # Obtain the orientation result
         orientation_result = orientation_checker.orientation_type(p, q, r)
         
@@ -57,8 +61,8 @@ def main():
 
         # Storing Point objects and displaying map
         map_visualiser.add_point_to_list(user_location)
-        map_visualiser.display_map()
-        
+        map_boundaries = map_visualiser.set_map_boundary(user_location)
+        map_visualiser.display_map(map_boundaries)
 
 if __name__ == "__main__":
     main()
