@@ -334,3 +334,68 @@ I then added the functionality to load the new map from `MapVisualiser` after th
 a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
 
 1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.
+
+## Week 6
+
+### Tasks Accomplished This Week
+
+#### Plotting point on map
+
+This week I have accomplished multiple new features and fixing/updating some also. One of the new features I added was the ability to now plot the user entered point on the created map. This creates a red point on the map visualising the user's entered location on the map and is the top layer.
+
+How I achieved this was by finally making use of the previously created `self.__point_list` within the `MapVisualiser` class. I have imported the `Point` class to make use of its functions as I created a for loop within `display_map()` method to iterate through all the points in the list and grab its x & y coordinates using `Point`'s `get_x()` and `get_y()` getters. Then I plot the coordinates and use `'ro'` to plot it as a red point.
+
+```python
+# Plot all markers in self.__point_list as red points
+for point in self.__point_list:
+    ax.plot(point.get_x(), point.get_y(), 'ro')
+```
+
+To use this method, I call the `add_point_to_list(point)`, feeding the parameter the point I want to add to the object's attribute list (in this case the user location Point), wihtin `main.py` `main()`.
+
+Currently, this the user point is the only point handled within the program, therefore it has no distinguishing feature at the moment in the situation where we are ready to now add additional points to the map (such as plotting the highest point in the area).
+
+To tackle this limitation, my next plan is to create a parent class called `Geometry`, which will be the parent class for all vector class types we will need (currently only `Point`). With this, I will have one of the attributes to store the name/label of the specific plot (stored as `self.__name` or `self.__label`). With this, `Point` would then become a child class and I would make it inherit the name/label attribute. This feature will now allow me to now name and distinguish all future vectors that we will be using in the project. 
+
+As a result, I will then have the capability of creating a reliable legend for the plots.
+
+#### Plot 20km x 20km map boundary
+
+The next task was to update the map itself and amend the size of the plot shown to the user. Previously, I would plot the whole map, raster and IoW shapefile to be visible, making the plot extremely large and hard to read.
+
+To tackle this, I developed a method in `MapVisualiser` called `set_map_boundary(user_location)` which takes the user location as a parameter to use its coordinates as a reference point for creating the plot window. This function then goes 10km in each direction (+- 10km in x- and y- axes) and those points now become the plot edges.
+
+Finally, the method returns all the newly created points.
+
+```python
+def set_map_boundary(self, user_location):
+    # Extract the user point to get coordinates
+    x_coord = user_location.get_x()
+    y_coord = user_location.get_y()
+
+    # Calculate the 20x20 km boundaries
+    min_x = x_coord - 10000  # 10 km left
+    max_x = x_coord + 10000  # 10 km right
+    min_y = y_coord - 10000  # 10 km downward
+    max_y = y_coord + 10000  # 10 km upward
+
+    return min_x, max_x, min_y, max_y
+```
+
+The function is utilised in the `display_map(map_boundary)` method as a parameter. This takes the tuple return of all the points and extracts it again into its respective variables.
+
+After plotting all the maps, rasters and points, I then use these coordinates to set the limits of the x- and y- axes of the plot.
+
+```python
+# Set plot limits using given boundaries
+    ax.set_xlim(min_x, max_x)
+    ax.set_ylim(min_y, max_y)
+```
+
+When running the program, it creates a plot with the map, raster and IoW shapefile, along with the user point at the centre and the plot boundary being 20km x 20km.
+
+### Relevant Commits
+
+9d94d8cccc4ff9c381af7ca611af9a7dba063920 - Feature: utilised user input to store it in MapVisualiser object and load it onto map.
+
+6f625bd11edf760eeb45ebd2e488007e7f3b2224 - Fix: added function to plot a 20km x 20km map with the user point in the centre.
