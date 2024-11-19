@@ -1,42 +1,46 @@
 from plotter import Plotter
-import csv
 from point import Point
 from orientation_checker import OrientationChecker
 
 class ConvexHull():  
 
     def ReadPointsFromCSV(self, file_path='assignment-team-gecko/input.csv'):
+        '''
+        Read points from input.csv as taught from lecture. 
+        Returns x and y points as integers and added into a list.
+        '''
         # File path specified due to local machine settings (i.e subfolder)
-        points = []  # Initialise points list
-        # Check if the file exists
-        with open(file_path, 'r') as f: # Open file at filePath
-            reader = csv.reader(f)  # Read each line in the file
-            header = next(reader)  # Skip the first line (headers)
-        
+        points = []  
+        with open(file_path, 'r') as f:
+            lines = f.readlines()
+            header = lines[0].strip().split(',') 
+            # Strip header line and split each point by comma
             print(f"Header: {header}")
             
-            for row in reader:
-                x = int(row[1])  # Convert x-coordinate to integer
-                y = int(row[2])  # Convert y-coordinate to integer
-                points.append(Point(x, y))  # Add the point to the list
+            for row in lines[1:]:
+                row = row.strip().split(',')
+                x = int(row[1])
+                y = int(row[2])
+                points.append(Point(x, y)) 
+                # Point added to the list with rows stripped and split by ','
 
-            # URL Reference for reading row in reader as citation: 
-            # https://www.geeksforgeeks.org/reading-rows-from-a-csv-file-in-python/
-
-            print(f"Points read: {points}") # Points printed for verification
+            print(f"Points read: {points}")
         return points  # Return the list of points    
+   
+    # URL Reference for reading row in reader as citation: 
+    # https://www.geeksforgeeks.org/reading-rows-from-a-csv-file-in-python/
 
-    # Function WritePointsToCSV(filePath, points)
+
     def WritePointstoCSV(self, filePath, points):
-        with open(filePath, 'w', newline='') as csv_file: 
-        # Open file at filePath in write mode
-                writer = csv.writer(csv_file)
-                writer.writerow(['x','y'])
-            # Write point.x and point.y to the file
-                for point in points:
-                    writer.writerow([point.get_x(), point.get_y()])
+        '''
+        Function to write points to output.csv as taught from lecture. 
+        '''
+        with open(filePath, 'w', newline='') as n: 
+               n.write('x,y\n') # Writes column names followed by a line break.
+               for point in points:
+                    n.write(f"{point.get_x(), point.get_y()}\n")
+    # ChatGPT was used as assistance to debug in writing column names (line 38)
 
-    # Function for finding LeftMostPoint
     def LeftMostPoint(self,points):
         '''Finding the Left Most Point
         '''
@@ -48,63 +52,70 @@ class ConvexHull():
                 if points [i].get_y() > points [left_most_index].get_y():
                     left_most_index = i
         return left_most_index #finding left most point
-    
     # URL Reference for finding LeftMostPoint as citation:
     # https://www.geeksforgeeks.org/convex-hull-using-jarvis-algorithm-or-wrapping/
 
-    # Function GiftWrapping(points)
+
     def GiftWrapping(self, points):
-        P = [] # Initialize P as an empty list
+        '''
+        Function for GiftWrapping. Returns points to form the convex hull.
+        '''
+        P = []
         pointOnHull = self.LeftMostPoint(points)
         P.append(points[pointOnHull])
-        
         print(f"Starting with point {points[pointOnHull]}")
+        # P initialised with leftmost point for gift wrapping process
 
         orientation_checker = OrientationChecker()
 
-        while True: # Create an instance of OrientationChecker as checker
-            endpoint = points[0] #Start with the first point in points
+        while True:
+            endpoint = points[0]
             found_new_endpoint = False
-            # To check if endpoint is updated
+            # To iterate through all given points and find the next point
 
-            # Repeat until endpoint == P[0]
             for s in points:  
                 if s == points[pointOnHull]: 
                     continue
 
                 orientation = orientation_checker.determine_orientation(points[pointOnHull], endpoint, s)
-                # Debugging test to check orientation (with GenAI assistance)
                 print(f"Checking orientation between {points[pointOnHull]}, {endpoint}, and {s}: {orientation}")
+                # Calculate orientation of three points to be put into hull
 
-                # Taking determine_orientation with three points: pointOnHull, endpoint and s
                 if orientation > 0 or (orientation == 0 and endpoint == points[0]):
-                # Counter-clockwise orientation and special condition to break tie for first point [0]
-                #Debugging assistance with Gen AI assistance in implementing special condition 
+                # Counter-clockwise orientation and special condition to 
+                # break tie for first point [0]
                     print(f"Updating endpoint to {s}")
                     endpoint = s
                     found_new_endpoint = True
-                   #Update endpoint to current point
+                   # Update endpoint to current point
             
             if not found_new_endpoint:
                 print("End of hull reached, closing the loop.")
                 break
             
-            P.append(endpoint) # Add endpoint to P  // Include endpoint in the convex hull
-            pointOnHull = points.index(endpoint)  # Move to the next point on the hull
+            P.append(endpoint)
+            pointOnHull = points.index(endpoint)
             print(f"Added {endpoint} to hull")
+            # Endpoint to hull printed once the next point is found and added
 
             if endpoint == P[0]:
                 break
         
         print(f"Convex Hull: {P}")
-        return P #Return the points forming the convex hull
+        return P
+    # Debugging assistance with Gen AI assistance in implementing 
+    # special condition (lines 79 and 84) 
 
-    # Function PlotConvexHull(points, hull)
+
     def PlotConvexHull(self, points, hull):
+        '''
+        Function to plot convex hull
+        '''
         plotter = Plotter(points, hull)
-        plotter.plot() # Call the plot method on the Plotter instance
+        plotter.plot() 
+    # Call the plot method on the Plotter instance
 
-def main(): # Start of Main Program
+def main():
     file_path = 'assignment-team-gecko/input.csv'
     convex_hull = ConvexHull()
     points = convex_hull.ReadPointsFromCSV(file_path)
