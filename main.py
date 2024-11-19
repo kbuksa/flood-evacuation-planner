@@ -1,9 +1,10 @@
-# Import functions
 from point import Point
 from user_interface import UserInterface
+from orientation_checker import OrientationChecker
 from map_visualiser import MapVisualiser
 
 def main():
+        
     """
     Main function of program to utilise class methods and attributes.
 
@@ -11,9 +12,12 @@ def main():
     Task 1: Take coordinate input, check if it is within described 
     boundary, output outcome of if coordinates within boundary.
 
-    Task 3: Utilises classes created for various features of system.
-    Current classes being - Point, UserInterface.
+    Task 2: Take p,q, and r (triplet points) coordinate input, 
+    output outcome of orientation.
 
+    Task 3: Utilises classes created for various features of system.
+    Current classes being - Point, UserInterface, OrientationChecker.
+    
     Task 5: Loading the base map, elevation raster and shapefile onto
     a plot, overlaying one another correctly
     """
@@ -28,6 +32,7 @@ def main():
 
     # Initialise classes
     program_ui = UserInterface()
+    orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
 
     # Store user location
@@ -41,9 +46,23 @@ def main():
         # Display outcome if coordinates are in/out the boundary
         program_ui.boundary_check_display(user_location, point_check)
 
+        if not point_check:
+            print("Entered location  outside set boundaries: Program exiting")
+            quit()
+        
+        # Get the triplet points (p, q, r) from user via the UI
+        p, q, r = program_ui.input_triplet_points()
+
+        # Obtain the orientation result
+        orientation_result = orientation_checker.orientation_type(p, q, r)
+        
+        # Prints the orientation result based on the input points
+        print(f"The points p, q, and r form a {orientation_result} turn.")
+
         # Storing Point objects and displaying map
         map_visualiser.add_point_to_list(user_location)
-        map_visualiser.display_map()
+        map_boundaries = map_visualiser.set_map_boundary(user_location)
+        map_visualiser.display_map(map_boundaries)
 
 if __name__ == "__main__":
     main()

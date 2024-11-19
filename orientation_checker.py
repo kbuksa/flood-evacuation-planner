@@ -1,43 +1,35 @@
-from point import Point #imports point
+from user_interface import UserInterface
 
 class OrientationChecker: 
    
-   def __init__(self, p, q, r): #Constructor
-        '''
-        Constructor for p,q, and r coordinates
-        '''
-        self.p = p  # Attributes
-        self.q = q
-        self.r = r
-        # self.p = self.point_input('p') #Attributes
-        # self.q = self.point_input('q')
-        # self.r = self.point_input('r')
-    
-   def input_location(point_name): 
+   def __init__(self):
         """
-        Ask user for Easting and Northing coordinates. 
+        Ask user for p, q and r coordinates from the UserInterface class. 
         """
-        print(f'Input for point {point_name}: ')
-         # assigning Easting & Northing coordinates
-    
-        easting = float(input('Enter Easting Coordinate: '))
-        northing = float(input('Enter Northing Coordinate: '))
-        return Point(easting, northing) # Return Point object created
+        pass
+       
    
-   def orientation (self): #Method
+   def determine_orientation(self, p, q, r):
         '''
         Creating a class to check the triplet orientation.
+        Returns orientation type of p, q, and r:
+        val > 0: counter-clockwise
+        val < 0: clockwise
+        val = 0: colinear
         ''' 
-        val = ((self.q.get_y() - self.p.get_y()) *
-               (self.r.get_x() - self.q.get_x()) -
-               (self.q.get_x() - self.p.get_x()) *
-               (self.r.get_y() - self.q.get_y()))
+        val = ((q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) - 
+               (q.get_x() - p.get_x()) * (r.get_y() - q.get_y()))
         #Allocating determinant method given for orientation
 
+        return val
+   
+   def orientation_type (self, p, q, r):
+        '''Generates the corresponding orientation result.
+        '''
+        val = self.determine_orientation(p, q, r)
         if val > 0:
-            var = 1 #clockwise turn
+            return 'counter-clockwise'
         elif val < 0:
-            var = 2 #anticlockwise turn
+            return 'clockwise'
         else:
-            var = 0 #points are colinear
-        return var
+            return 'colinear'
