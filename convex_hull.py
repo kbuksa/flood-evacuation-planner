@@ -72,11 +72,9 @@ class ConvexHull():
                 if s == points[pointOnHull]: 
                     continue
 
-                orientation = orientation_checker.determine_orientation
-                (points[pointOnHull], endpoint, s)
+                orientation = orientation_checker.determine_orientation(points[pointOnHull], endpoint, s)
                 # Debugging test to check orientation (with GenAI assistance)
-                print(f"Checking orientation between {points[pointOnHull]}, 
-                      {endpoint}, and {s}: {orientation}")
+                print(f"Checking orientation between {points[pointOnHull]}, {endpoint}, and {s}: {orientation}")
 
                 # Taking determine_orientation with three points: pointOnHull, endpoint and s
                 if orientation > 0 or (orientation == 0 and endpoint == points[0]):
