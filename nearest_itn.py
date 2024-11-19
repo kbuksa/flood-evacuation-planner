@@ -13,9 +13,6 @@ def read_json_file(json_file):
     json_point_list = []
     json_data = pd.read_json(json_file)
     for i in range(len(json_data)):
-        # json_line = json_data.iloc[0, 0]
-        #json_line = json_data.iloc[i, 0]
-        #list_json_line = json_line['coords']
         if json_data.iloc[i, 0]['coords'] is not None:
             json_line = json_data.iloc[i, 0]['coords']
             print(json_line)

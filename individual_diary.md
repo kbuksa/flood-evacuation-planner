@@ -336,3 +336,43 @@ This week, in order to make the code more readable and concise, I took the appro
 ### Relevant Commits
 
 db2f2176f8d1073323d62e1af8d58ea8b3f1bf9b - updating convex_hull.py by adding new functions to checking missing points
+
+## Week 6
+
+### Tasks Accomplished This Week
+
+####  Read the json file
+
+1.1 Using pandas to store the data
+
+In this section, I chose to use function .read_json in pandas to read the itn json file.
+The data in the file is stored as a dataframe.
+```python
+import pandas as pd
+json_file = "./Material/itn/solent_itn.json"
+json_data = pd.read_json(json_file)
+```
+
+1.2 Restore the dataframe into list of list
+
+After checking the organization of the data, I found that the point data is related to each road.
+Then I decided to store the points on the same road into a list and store this road list into another one.
+```python
+    for i in range(len(json_data)):
+        if json_data.iloc[i, 0]['coords'] is not None:
+            json_line = json_data.iloc[i, 0]['coords']
+            print(json_line)
+            point_list = []
+            json_line_len = len(json_line)
+            for j in range(len(json_line)):
+                x = json_line[j][0]
+                y = json_line[j][1]
+                point_list.append(Point(x, y))
+                print(point_list[j].get_x(), point_list[j].get_y())
+            json_point_list.append(point_list)
+```
+
+### Relevant Commits
+
+fc181688d591eb9327ceef04886106886ad1e86f - adding read_json_file function into nearest_itn.py
+
