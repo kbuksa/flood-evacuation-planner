@@ -124,3 +124,77 @@
 - 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
 - b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
 - 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
+
+## Week 6
+
+### Tasks Accomplished This Week
+- Completed Task 4 (Convex Hull):
+  This was achieved with numerous debugging of altering getter methods of points x and y, in `LeftMostPoint` function to match with the Point class from the main branch. Other classes had to be altered as well including `plotter.py`. An instance of this in `convex_hull.py` is as follows:
+
+  ```python
+  def LeftMostPoint(self,points):
+        '''Finding the Left Most Point
+        '''
+        left_most_index = 0
+        for i in range(1, len(points)):
+            if points[i].get_x() < points[left_most_index].get_x():
+                left_most_index = i
+            elif points [i].get_x() == points [left_most_index].get_x():
+                if points [i].get_y() > points [left_most_index].get_y():
+                    left_most_index = i
+        return left_most_index
+  ```
+
+  The `ReadPointsFromCSV` function had to be altered a little due to a minor issue with narrowing the filepath as I realised it was in a subfolder in my local machine. Initially, I followed as what was taught in lecture but unfortunately could not be executed in my case. Thus, this was assisted with URL reference https://www.geeksforgeeks.org/reading-rows-from-a-csv-file-in-python/A and GenAI for debugging on where it went wrong. A preview of this code can be seen below:
+
+  ```python
+  def ReadPointsFromCSV(self, file_path='assignment-team-gecko/input.csv'):
+        # File path specified due to local machine settings (i.e subfolder)
+        points = []  # Initialise points list
+        # Check if the file exists
+        with open(file_path, 'r') as f: # Open file at filePath
+            reader = csv.reader(f)  # Read each line in the file
+            header = next(reader)  # Skip the first line (headers)
+  ```
+
+  Additionally, the convex hull ran successfully after adding the special condition when endpoint, s=0 to continue the gift wrapping in `GiftWrapping`. This was done with referring back to the pseudcode given for the respective task and GenAI (ChatGPT) to assist with debugging.
+  
+  ```python
+  if orientation > 0 or (orientation == 0 and endpoint == points[0]):
+    print(f"Updating endpoint to {s}")
+    endpoint = s
+    found_new_endpoint = True
+  ```
+  
+  Other adjustments were made such as in `orientation_checker.py` where the intialiser function was passed for the ease of convex_hull.py function.
+
+  ```python
+  def __init__(self):
+        """
+        Ask user for p, q and r coordinates from the UserInterface class. 
+        """
+        pass
+  ```
+
+  After the convex hull code has been run, the output points can be seen in `output.csv`. 
+
+  This was then followed with merging the new additions to the main branch in the main programme. It is important to note that there were few adjustments that had to be made in the main branch such as parameters and instance fixes to fit better in the main branch for the main programme to run with the collaboration of other group members.
+
+### Relevant Commits
+
+0ae2a4a17ff5f7e9237b2fbe16913d76cd5de1ec : feature : added input_triplet_points function for UserInterface class to ease users for triplet points input in the main branch (if agreed collectively)
+
+151f81f9a7d6819012bebc39ed20eabbdd0dab73 : feature : readded input_triplet_points function for OrientationChecker class and main.py
+
+7cbe06231d23d5af14f6103ffb82f21312f251c7 : fix: corrected in instantiating UserInterface
+
+53bb6b9440c905c5ce7ad341343a54f2ca5260f1 : fix: corrected in instantiating orientation_result
+
+c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x and y points for convex_hull.py
+
+9a509960419edf0797d24a3ac4127bdf38b287c9 : fix: added getter methods for x and y points in annotation of plot function
+
+492c86fc8157231de9b02fe361d34746d95c1067 : refactor : passed the initialiser for ease of convex_hull.py usage
+
+0d8b1a9ac4d0bae46b61f4a6e6c24b61bfd46acc : feat: output points of convex hull based from convex_hull.py
+
