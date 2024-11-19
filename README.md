@@ -224,6 +224,9 @@ a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_t
 - Clipped the raster elevation to be shown at a 5km radius around the user point;
   - User point acts as the centre of the elevation raster.
 - Fixed minor issue in main method with methods being called in program before the object creation & added the correct number of parameters to `OrientationChecker`'s `orientation_type(p, q, r)` method.
+- Completed `convex.hull.py` to successfully wrap points read from `input.csv`. 
+    - Numerous debugs were executed including corrections in instantiations of `UserInterface` and `orientation_result`.
+    - Added feature to utilise getter methods for x and y points of `WritePointstoCSV`, and `LeftMostPoint` in `convex.hull.py`.
 
 ### Goals for Next Week
   
@@ -232,6 +235,8 @@ a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_t
 - Add more informative docstring descriptions of methods
 - Create `Geometry` class to act as parent class to vector classes (`Point` and any potential future classes)
   - Create a legend to display the plot's name and symbol.
+- Complete Task 6.
+- Begin Task 7 by attempting to allocate certain tasks among group members equally.
 
 ### Relevant Commits
 
@@ -246,3 +251,21 @@ a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_t
 f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
 
 04992f839ac512bd0c19ac7b6ebd0d2c90b03c0a (main branch) - Fix: corrected merge mistakes. added correct parameters to orientationChecker. re-ordered code in main.py so that it runs in correct order (initialising classes before calling class methods).
+
+#### 24169591---azra Branch
+
+0ae2a4a17ff5f7e9237b2fbe16913d76cd5de1ec : feature : added input_triplet_points function for UserInterface class to ease users for triplet points input in the main branch (if agreed collectively).
+
+151f81f9a7d6819012bebc39ed20eabbdd0dab73 : feature : re-added input_triplet_points function for OrientationChecker class and main.py.
+
+7cbe06231d23d5af14f6103ffb82f21312f251c7 : fix: corrected in instantiating UserInterface.
+
+53bb6b9440c905c5ce7ad341343a54f2ca5260f1 : fix: corrected in instantiating orientation_result.
+
+c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x and y points for convex_hull.py.
+
+9a509960419edf0797d24a3ac4127bdf38b287c9 : fix: added getter methods for x and y points in annotation of plot function.
+
+492c86fc8157231de9b02fe361d34746d95c1067 : refactor : passed the initialiser for ease of convex_hull.py usage.
+
+0d8b1a9ac4d0bae46b61f4a6e6c24b61bfd46acc : feat: output points of convex hull based from convex_hull.py.
