@@ -22,7 +22,7 @@ class UserInterface:
         # Take Easting & Northing inputs
         easting = float(input("Enter Easting Coordinate: "))
         northing = float(input("Enter Northing Coordinate: "))
-        return Point(easting, northing) # Return Point object created
+        return Point("User Location", easting, northing) # Return Point object created
 
     def boundary_check_display(self, point, is_inside_boundary):
         """
