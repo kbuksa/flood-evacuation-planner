@@ -145,7 +145,7 @@ class MapVisualiser:
         
         # Plot all markers in self.__point_list as red points
         for point in self.__point_list:
-            ax.plot(point.get_x(), point.get_y(), 'ro')
+            ax.plot(point.get_x(), point.get_y(), 'ro', label=point.get_label())
 
         # Set plot limits using given boundaries
         ax.set_xlim(min_x, max_x)
@@ -157,4 +157,5 @@ class MapVisualiser:
         colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
 
         # Show the plot
+        plt.legend()
         plt.show()
