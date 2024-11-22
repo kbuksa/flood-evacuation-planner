@@ -42,6 +42,3 @@ class Point:
             # Set boundary check as True (in boundary)
             in_box = True
         return in_box
-
-    # def distance_to(self, other):
-    #     return ((self.get_x() - other.get_x()) ** 2 + (self.get_y() - other.get_y()) **2) ** 0.5
