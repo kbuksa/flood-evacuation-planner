@@ -5,10 +5,10 @@ from point import Point
 class ConvexHullGenerator:
 
     def __init__(self, points, hull, left_num, hull_num, i, j, missing_points):
-        self.points = points
-        self.hull = hull
-        self.left_num = left_num
-        self.hull_num = hull_num
+        self.points = points # original points set
+        self.hull = hull     # points on the convex hull
+        self.left_num = left_num # the beginning point
+        self.hull_num = hull_num # the serial number of the points on the hull
         self.i = i
         self.j = j
         self.missing_points = missing_points
