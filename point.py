@@ -1,4 +1,6 @@
-class Point:
+from geometry import Geometry
+
+class Point(Geometry):
     """
     Represents a 2D point
 
@@ -7,8 +9,9 @@ class Point:
         __y (float): y-coordinate of point
     """
 
-    def __init__(self, x, y):
+    def __init__(self, label, x, y):
         """Initialises the x and y coordinates of point"""
+        super().__init__(label)
         self.__x = x
         self.__y = y
 
