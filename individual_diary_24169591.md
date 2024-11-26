@@ -217,4 +217,4 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 
 7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
 
-2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py to begin Task 7.
+2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py in personal branch to begin Task 7.
