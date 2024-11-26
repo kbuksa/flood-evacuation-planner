@@ -198,3 +198,23 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 
 0d8b1a9ac4d0bae46b61f4a6e6c24b61bfd46acc : feat: output points of convex hull based from convex_hull.py
 
+## Week 7
+
+### Tasks Accomplished This Week
+
+- Edited output.csv on personal and main branch to match the desired format 
+- Began Task 7 by reading ITN Nodes using RTree in `nearest_transport_network.py`. A pseudocode of the task was also laid out on the logic of the task assignment through several functions:
+    - Finding ITN nodes using RTree;
+    - Inserting ITN nodes into RTree;
+    - Find nearest node to the given point; 
+    - Insert the respective node into the RTree;
+    - Perform a spatial query to find the nearest node in the R-tree; and
+    - Find nearest neighbour via RTree search. 
+- Task 7 will be discussed this week on allocation and tackling the assignment as a team. Hence, the respective pseudocode is not finalised.
+
+
+### Relevant Commits
+
+7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
+
+2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py to begin Task 7.
