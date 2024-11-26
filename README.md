@@ -269,3 +269,30 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 492c86fc8157231de9b02fe361d34746d95c1067 : refactor : passed the initialiser for ease of convex_hull.py usage.
 
 0d8b1a9ac4d0bae46b61f4a6e6c24b61bfd46acc : feat: output points of convex hull based from convex_hull.py.
+
+## Week 7
+
+### Tasks Accomplished This Week
+
+- Added `Geometry` class to act as parent class for all vector classes (current like `Point` and any future classes)
+  - Added `label` attibutes to be used within all vector classes, to create labels for each object for legend description
+- Added new functionality to use object label attribute as the plot's label, which is then handled and displayed in the map's legend
+
+### Goals for Next Week
+
+- Begin working on task 7 code.
+- Finish task 6 code to calculate and display highest point within a 5km radius of user location
+- Begin thinking about additional "creative" features for more marks
+  - Idea: create an algorithm to identify if a point is within Isle of Wight land.
+    - Use IoW shapefile polygon to plot on map (transparent to not show and create noise)
+    - Create a ray-casting algorithm to be used for each point, only plotting if it is within the island
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+8e74744b57bb631c132ab898a2ce2c8161af7bec - Feature: Created Geometry parent class and gave Point inheritance. Geometry used to give label names to all future vector objects.
+
+f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to user location Point object.
+
+14dadb9730db914448964b74025e7a09229f327c - Feature: added user location label to plot using Point object methods. Added legend to plot.
