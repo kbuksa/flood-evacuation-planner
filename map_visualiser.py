@@ -158,3 +158,25 @@ class MapVisualiser:
 
         # Show the plot
         plt.show()
+
+    def plot_highest_point(self, elevation_data):
+        """
+        This method will plot the highest point on the map using the elevation data
+        and highest point coordinates.
+        """
+        fig, ax = plt.subplots(figsize=(10, 8))
+
+        # Display the elevation data
+        elev_plot = ax.imshow(elevation_data, cmap='terrain', alpha=0.6)
+        plt.colorbar(elev_plot, label="Elevation (m)")
+
+        # Add a title and labels
+        ax.set_title(f"DEM")
+        ax.set_xlabel("Longitude")
+        ax.set_ylabel("Latitude")
+
+        # Add a legend
+        ax.legend()
+
+        # Show the plot
+        plt.show()
