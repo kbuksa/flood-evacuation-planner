@@ -64,6 +64,10 @@ def rey_casting_algorithm(point_x, point_y, polygon):
     return intersect_count % 2 == 1
 
 def main():
+    # Boundary box coordinates
+    BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
+    BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
+
     # Load IoW shapefile
     shapefile_iow = "./Material/shape/isle_of_wight.shp"
 
@@ -78,27 +82,27 @@ def main():
 
     # Point test cases created
     # Replicates the user entry point creation
-    inside_point_1 = Point("Inside", 439619, 85800)
-    points.append(inside_point_1)
-    outside_point_1 = Point("Outside", 439619, 81000)
-    points.append(outside_point_1)
-    inside_point_2 = Point("Inside", 454000, 88235)
-    points.append(inside_point_2)
-    outside_point_2 = Point("Outside", 460000, 94000)
-    points.append(outside_point_2)
+    # inside_point_1 = Point("Inside", 439619, 85800)
+    # points.append(inside_point_1)
+    # outside_point_1 = Point("Outside", 439619, 81000)
+    # points.append(outside_point_1)
+    # inside_point_2 = Point("Inside", 454000, 88235)
+    # points.append(inside_point_2)
+    # outside_point_2 = Point("Outside", 460000, 94000)
+    # points.append(outside_point_2)
 
     # Test coordinates
-    inside_x_1 = inside_point_1.get_x()
-    inside_y_1 = inside_point_1.get_y()
+    # inside_x_1 = inside_point_1.get_x()
+    # inside_y_1 = inside_point_1.get_y()
 
-    outside_x_1 = outside_point_1.get_x()
-    outside_y_1 = outside_point_1.get_y()
+    # outside_x_1 = outside_point_1.get_x()
+    # outside_y_1 = outside_point_1.get_y()
 
-    inside_x_2 = inside_point_2.get_x()
-    inside_y_2 = inside_point_2.get_y()
+    # inside_x_2 = inside_point_2.get_x()
+    # inside_y_2 = inside_point_2.get_y()
 
-    outside_x_2 = outside_point_2.get_x()
-    outside_y_2 = outside_point_2.get_y()
+    # outside_x_2 = outside_point_2.get_x()
+    # outside_y_2 = outside_point_2.get_y()
 
     shape_data = gpd.read_file(shapefile_iow)
 
@@ -110,50 +114,48 @@ def main():
         all_polygons.append(polygon)
 
     print(all_polygons)
-    
-    # Run ray casting algorithm on all test cases
-    inside_ray1 = polygon_handling(inside_x_1, inside_y_1, all_polygons)
-    print("---")
-    outside_ray1 = polygon_handling(outside_x_1, outside_y_1, all_polygons)
-    print("---")
-    inside_ray2 = polygon_handling(inside_x_2, inside_y_2, all_polygons)
-    print("---")
-    outside_ray2 = polygon_handling(outside_x_2, outside_y_2, all_polygons)
-    print("---")
+
     user_ray = polygon_handling(user_location.get_x(), user_location.get_y(), all_polygons)
+    
+    # # Run ray casting algorithm on all test cases
+    # inside_ray1 = polygon_handling(inside_x_1, inside_y_1, all_polygons)
+    # print("---")
+    # outside_ray1 = polygon_handling(outside_x_1, outside_y_1, all_polygons)
+    # print("---")
+    # inside_ray2 = polygon_handling(inside_x_2, inside_y_2, all_polygons)
+    # print("---")
+    # outside_ray2 = polygon_handling(outside_x_2, outside_y_2, all_polygons)
+    # print("---")
 
-    print(f"Inside test 1: ({inside_x_1}, {inside_y_1}) is {inside_ray1}")
+    # print(f"Inside test 1: ({inside_x_1}, {inside_y_1}) is {inside_ray1}")
 
-    print(f"Outside test 1: ({outside_x_1}, {outside_y_1}) is {outside_ray1}")
+    # print(f"Outside test 1: ({outside_x_1}, {outside_y_1}) is {outside_ray1}")
 
-    print(f"Inside test 1: ({inside_x_2}, {inside_y_2}) is {inside_ray2}")
+    # print(f"Inside test 1: ({inside_x_2}, {inside_y_2}) is {inside_ray2}")
 
-    print(f"Outside test 1: ({outside_x_2}, {outside_y_2}) is {outside_ray2}")
+    # print(f"Outside test 1: ({outside_x_2}, {outside_y_2}) is {outside_ray2}")
 
     print(f"USER test: ({user_location.get_x()}, {user_location.get_y()}) is {user_ray}")
 
     fig, ax = plt.subplots(figsize=(10, 10))
 
-    # Display the base map
-    """
-    base_map_bounds[0]: min x
-    base_map_bounds[1]: min y
-    base_map_bounds[2]: max x
-    base_map_bounds[3]: max y
-    """
-
     # Overlay the shapefile 
     shape_data.plot(ax=ax, edgecolor="black", 
                     facecolor="lightgreen", linewidth=1)
     
-    for point in points:
-        ax.plot(point.get_x(), point.get_y(), 'ro', label=point.get_label())
-    
+    # for point in points:
+    #     ax.plot(point.get_x(), point.get_y(), 'ro', label=point.get_label())
+    #     ax.plot([point.get_x(), BOUNDARY_MAX[0]], 
+    #             [point.get_y(), point.get_y()], color='red', linewidth=1)
+
     ax.plot(user_location.get_x(), user_location.get_y(), 'bo', label=user_location.get_label())
+    ax.plot([user_location.get_x(), BOUNDARY_MAX[0]+3000], 
+                [user_location.get_y(), user_location.get_y()], 
+                color='red', linewidth=0.5, label="ray")
 
     # Show the plot
-    plt.show()
     plt.legend()
+    plt.show()
 
 if __name__ == "__main__":
     main()
