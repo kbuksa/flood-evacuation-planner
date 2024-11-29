@@ -9,7 +9,7 @@ from user_interface import UserInterface
 
 # Ray-Casting Algorithm test on inside point
 
-def polygon_handling(point_x, point_y, polygon_list, poly_points):
+def polygon_handling(point_x, point_y, polygon_list):
 
     # Cycle through all records in list
     for polygon in polygon_list:
@@ -17,9 +17,8 @@ def polygon_handling(point_x, point_y, polygon_list, poly_points):
         if polygon.geom_type == "MultiPolygon":
             # Splits MultiPolygon into respective polygons
             for single_polygon in polygon.geoms:
-                print(single_polygon)
                 # Handles ray casting algorithm for separate polygon
-                if rey_casting_algorithm(point_x, point_y, single_polygon, poly_points):
+                if rey_casting_algorithm(point_x, point_y, single_polygon):
                     return True
             return False
         
@@ -30,7 +29,7 @@ def x_intercept(point_y, px1, py1, px2, py2):
     # calculation for the x intercept
     return ((point_y - py1) / (py2 - py1)) * (px2 - px1) + px1
 
-def rey_casting_algorithm(point_x, point_y, polygon, poly_points):
+def rey_casting_algorithm(point_x, point_y, polygon):
     
     # Set count for how many intersections
     intersect_count = 0
@@ -54,14 +53,10 @@ def rey_casting_algorithm(point_x, point_y, polygon, poly_points):
         # check if the ray is crossing vertices of polygon
         if (py1 < point_y) != (py2 < point_y):
             # get the x-intersect of ray and polygon line
-            x_intersect = x_intercept(point_x, point_y, px1, py1, px2, py2)
-            print("poly coord 1: ", px1, py1)
-            print("poly coord 2: ", px2, py2)
+            x_intersect = x_intercept(point_y, px1, py1, px2, py2)
 
             # check if the intercept is right of point
             if point_x < x_intersect:
-                # add approx coord of intersection for test check
-                poly_points.append((px1, py1))
                 # Counter incremented
                 intersect_count += 1
     print("count: ", intersect_count)
@@ -74,15 +69,12 @@ def main():
 
     program_ui = UserInterface()
 
-    # Boundary box coordinates
-    BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
-    BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
-
-    # store polygon intersection points
-    poly_points = []
-
     # store points
     points = []
+
+    # User point
+    user_location = program_ui.input_location()
+
 
     # Point test cases created
     # Replicates the user entry point creation
@@ -95,6 +87,7 @@ def main():
     outside_point_2 = Point("Outside", 460000, 94000)
     points.append(outside_point_2)
 
+    # Test coordinates
     inside_x_1 = inside_point_1.get_x()
     inside_y_1 = inside_point_1.get_y()
 
@@ -109,8 +102,6 @@ def main():
 
     shape_data = gpd.read_file(shapefile_iow)
 
-    print("number of geometry records: ", len(shape_data))
-
     # Create list to store all polygon records in shapefile
     all_polygons = []
 
@@ -121,13 +112,15 @@ def main():
     print(all_polygons)
     
     # Run ray casting algorithm on all test cases
-    inside_ray1 = polygon_handling(inside_x_1, inside_y_1, all_polygons, poly_points)
+    inside_ray1 = polygon_handling(inside_x_1, inside_y_1, all_polygons)
     print("---")
-    outside_ray1 = polygon_handling(outside_x_1, outside_y_1, all_polygons, poly_points)
+    outside_ray1 = polygon_handling(outside_x_1, outside_y_1, all_polygons)
     print("---")
-    inside_ray2 = polygon_handling(inside_x_2, inside_y_2, all_polygons, poly_points)
+    inside_ray2 = polygon_handling(inside_x_2, inside_y_2, all_polygons)
     print("---")
-    outside_ray2 = polygon_handling(outside_x_2, outside_y_2, all_polygons, poly_points)
+    outside_ray2 = polygon_handling(outside_x_2, outside_y_2, all_polygons)
+    print("---")
+    user_ray = polygon_handling(user_location.get_x(), user_location.get_y(), all_polygons)
 
     print(f"Inside test 1: ({inside_x_1}, {inside_y_1}) is {inside_ray1}")
 
@@ -136,6 +129,8 @@ def main():
     print(f"Inside test 1: ({inside_x_2}, {inside_y_2}) is {inside_ray2}")
 
     print(f"Outside test 1: ({outside_x_2}, {outside_y_2}) is {outside_ray2}")
+
+    print(f"USER test: ({user_location.get_x()}, {user_location.get_y()}) is {user_ray}")
 
     fig, ax = plt.subplots(figsize=(10, 10))
 
@@ -153,39 +148,12 @@ def main():
     
     for point in points:
         ax.plot(point.get_x(), point.get_y(), 'ro', label=point.get_label())
-
-    for connections in poly_points:
-        ax.plot(connections[0], connections[1], 'bo', label="intersects")
     
+    ax.plot(user_location.get_x(), user_location.get_y(), 'bo', label=user_location.get_label())
+
     # Show the plot
     plt.show()
     plt.legend()
-
-
-    # # plot what is currently present
-    # fig, ax = plt.subplots(figsize=(10, 10))
-
-    # # Overlay the shapefile 
-    # shape_data.plot(ax=ax, edgecolor="black", 
-    #                 facecolor="lightgreen", linewidth=1)
-
-    # # Plot line from point to beyond polygon
-    # plt.plot(x, y, color = "blue")
-
-    # # Plotting points on graph
-    # plt.scatter(inside_point.get_x(), inside_point.get_y(), color = "blue", 
-    #             label=inside_point.get_label())
-
-    # plt.scatter(outside_point.get_x(), outside_point.get_y(), color = "red", 
-    #             label=outside_point.get_label())
-
-
-    # # plt.plot(outside_line)
-
-
-    # # Show the plot
-    # plt.legend()
-    # plt.show()
 
 if __name__ == "__main__":
     main()
