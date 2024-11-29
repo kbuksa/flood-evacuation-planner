@@ -107,6 +107,10 @@
   for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
 - e04caed34e654faed0b35220106b0a366fb3e58c Merge branch 'main' into '24169591---azra'
 
+#### 24165725 Branch
+
+- eabe798c78bd6e47d42751898484616ce4804c44 - updating point class
+
 ## Week 3
 
 ### Tasks Accomplished This Week
@@ -137,6 +141,10 @@
 
 - 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
 - 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+#### 24165725 Branch
+
+- 4ee8d77875814f2332e3c07535c15d265cd01d04 - feature: updating convex_hull.py and orientation_checker.py
 
 ## Week 4
 
@@ -180,6 +188,13 @@ f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain 
 
 - e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
 
+#### 24165725 Branch
+
+- 629bd3bae051bccbcfc5c4267074bcb3bcbbbbe4 - Feature: updating convex_hull.py and add a distance function into point.py
+
+- aec426443a5fe641465912971e19f4aec14e8b1d - Feature: updating convex_hull.py (adding an output function and wrapping the functions into Class ConvexHullGenerator) adding the output.csv
+
+
 ## Week 5
 
 ### Tasks Accomplished This Week
@@ -213,6 +228,10 @@ a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_t
 - b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
 
 - 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
+
+#### 24165725 Branch
+
+- db2f2176f8d1073323d62e1af8d58ea8b3f1bf9b - Feature: updating convex_hull.py by adding new functions to checking missing points
 
 ## Week 6
 
@@ -269,3 +288,36 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 492c86fc8157231de9b02fe361d34746d95c1067 : refactor : passed the initialiser for ease of convex_hull.py usage.
 
 0d8b1a9ac4d0bae46b61f4a6e6c24b61bfd46acc : feat: output points of convex hull based from convex_hull.py.
+
+## Week 7
+
+### Tasks Accomplished This Week
+
+- Added `Geometry` class to act as parent class for all vector classes (current like `Point` and any future classes)
+  - Added `label` attibutes to be used within all vector classes, to create labels for each object for legend description
+- Added new functionality to use object label attribute as the plot's label, which is then handled and displayed in the map's legend
+- Add comments to convex_hull_24165725 and merge it into main branch. This code can solve the problem of multiple points on a tilted line
+- The pandas package was successfully used to read roadnodes data in json file
+
+### Goals for Next Week
+
+- Begin working on task 7 code.
+- Finish task 6 code to calculate and display highest point within a 5km radius of user location
+- Begin thinking about additional "creative" features for more marks
+  - Idea: create an algorithm to identify if a point is within Isle of Wight land.
+    - Use IoW shapefile polygon to plot on map (transparent to not show and create noise)
+    - Create a ray-casting algorithm to be used for each point, only plotting if it is within the island
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+8e74744b57bb631c132ab898a2ce2c8161af7bec - Feature: Created Geometry parent class and gave Point inheritance. Geometry used to give label names to all future vector objects.
+
+f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to user location Point object.
+
+14dadb9730db914448964b74025e7a09229f327c - Feature: added user location label to plot using Point object methods. Added legend to plot.
+
+#### 24165725 Branch
+
+06625f582461429bd1ba2e8ddeae9779a7b4af3b - Feature: adding read_road_nodes function to nearest_itn.py
