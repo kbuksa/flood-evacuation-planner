@@ -42,7 +42,15 @@ def main():
         program_ui.boundary_check_display(user_location, point_check)
 
         if not point_check:
-            print("Entered location  outside set boundaries: Program exiting")
+            print("Entered location is outside set boundary: Program exiting")
+            quit()
+        
+        # Display outcome if coordinates are in/out of isle boundaries
+        shapefile_check = map_visualiser.is_point_in_shapefile(user_location)
+        program_ui.within_shapefile_check(user_location, shapefile_check)
+
+        if not shapefile_check:
+            print("Entered location is not on land: Program exiting")
             quit()
 
         # Storing Point objects and displaying map
