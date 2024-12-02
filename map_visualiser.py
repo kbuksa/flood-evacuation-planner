@@ -10,11 +10,12 @@ class MapVisualiser:
     def __init__(self, base_map, elevation_map, shapefile):
         self.__base_map = base_map # Store the base map
         self.__elevation = elevation_map # Store the elevation raster
-        self.__shapefile = shapefile    # Optional path to shapefile
+        self.__shapefile = shapefile # Optional path to shapefile
+        self.__loaded_shapefile = None # Attribute to store loaded shapefile
         self.__point_list = [] # Store markers on the map
         self.__route_line = None # Store the route from point to desired place
         self.__buffer_radius = 5000 # the elevation raster buffer 5x5 km^2
-    
+        self.__all_polygons = [] # Store all polygons from shapefile
 
 
     def load_base_map(self):
@@ -69,8 +70,75 @@ class MapVisualiser:
         datapoints and connection lines
         """
         shape_data = gpd.read_file(self.__shapefile)
+
+        # Add each polygon geometry record into list
+        for polygon in shape_data.geometry:
+            self.__all_polygons.append(polygon)
+
         return shape_data
     
+    def x_intercept(self, point_y, px1, py1, px2, py2):
+        """Calculate the x intercept for ray casting algorithm"""
+        # calculation for the x intercept
+        return ((point_y - py1) / (py2 - py1)) * (px2 - px1) + px1
+    
+    def rey_casting_algorithm(self, point_x, point_y, polygon):
+        """Ray casting algorithm to determine of point is inside the polygon"""
+    
+        # Set count for how many intersections
+        intersect_count = 0
+
+        # Get all points of polygon
+        polygon_points = list(polygon.exterior.coords)
+
+        # For each point in polygon
+        for i in range(len(polygon_points)):
+            # Get the (x,y) of current and next point.
+            # Coordinates used to make line for intersection check
+            # with point ray
+            px1, py1 = polygon_points[i]
+
+            # checks if it is at last point to loop back to first point
+            if i == (len(polygon_points) - 1):
+                px2, py2 = polygon_points[0]
+            else: # If not at last point of coordinates, proceed to next coord
+                px2, py2 = polygon_points[i+1]
+
+            # check if the ray is crossing vertices of polygon
+            if (py1 < point_y) != (py2 < point_y):
+                # get the x-intersect of ray and polygon line
+                x_intersect = self.x_intercept(point_y, px1, py1, px2, py2)
+
+                # check if the intercept is right of point
+                if point_x < x_intersect:
+                    # Counter incremented
+                    intersect_count += 1
+        print("count: ", intersect_count)
+        # Return boolean of check if odd number of intersections
+        return intersect_count % 2 == 1
+    
+    def polygon_handling(self, point_x, point_y):
+        """Handle ray casting for polygons or multipolygons"""
+
+        # Cycle through all records in list
+        for polygon in self.__all_polygons:
+            # Check if the polygon is a MultiPolygon
+            if polygon.geom_type == "MultiPolygon":
+                # Splits MultiPolygon into respective polygons
+                for single_polygon in polygon.geoms:
+                    # Handles ray casting algorithm for separate polygon
+                    if self.rey_casting_algorithm(point_x, point_y, single_polygon):
+                        return True
+                return False
+            
+            # If polygon given is not a MultiPolygon
+            return self.rey_casting_algorithm(point_x, point_y, polygon)
+        
+    def is_point_in_shapefile(self, point):
+        """Checks if point is within the shapefile boundaries"""
+        if not self.__all_polygons:
+            self.__loaded_shapefile = self.load_shapefile()
+        return self.polygon_handling(point.get_x(), point.get_y())
 
     def add_point_to_list(self, point):
         """Add Point to points list"""
@@ -113,7 +181,10 @@ class MapVisualiser:
         # Load map's layers
         base_map, base_map_bounds = self.load_base_map()
         elevation_layer, elevation_bounds = self.load_elevation_raster()
-        shape_data = self.load_shapefile()
+        # # if not self.__all_polygons:
+        # #     shape_data = self.load_shapefile()
+        # else:
+        shape_data = self.__loaded_shapefile
 
         # Plot setup to plot maps and vectors together on one point
         fig, ax = plt.subplots(figsize=(10, 10))
@@ -145,7 +216,7 @@ class MapVisualiser:
         
         # Plot all markers in self.__point_list as red points
         for point in self.__point_list:
-            ax.plot(point.get_x(), point.get_y(), 'ro')
+            ax.plot(point.get_x(), point.get_y(), 'ro', label=point.get_label())
 
         # Set plot limits using given boundaries
         ax.set_xlim(min_x, max_x)
@@ -157,5 +228,6 @@ class MapVisualiser:
         colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
 
         # Show the plot
+        plt.legend()
         plt.show()
 

@@ -484,3 +484,58 @@ Finally, I did minor fixes of the code styling to adhere to PEP8 python styling.
 f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
 
 04992f839ac512bd0c19ac7b6ebd0d2c90b03c0a (main branch) - Fix: corrected merge mistakes. added correct parameters to orientationChecker. re-ordered code in main.py so that it runs in correct order (initialising classes before calling class methods).
+
+6477017ac9d4729efadb90a179c070e07b715420 (main branch) - Merge branch '24130402' - Resolved conflicts in main(). Added updated map plot with user location and raster radius, along with new 20x20 km map plot.
+
+## Week 7
+
+### Tasks Accomplished This Week
+
+#### Geometry Class creation
+
+One task I have tackled was to create a `Geometry` class that will act as a parent class to all present and future vector type classes for this project (currently `Point` class).
+
+Within this class, I have added an attribute called `self.__label` which would store the tag for the specific vector object. In this scenario, I created this so that I can use this to name the vector objects and then display a legend to clearly describe each map object.
+
+I have created a simlpe function `get_label()` to return the label:
+
+```python
+def get_label(self):
+    return self.__label
+```
+
+#### Point class inherits from Geometry
+
+With `Geometry` created, I then converted the `Point` class to now be a child of `Geometry`:
+
+```python
+class Point(Geometry):
+
+    # Point class code...
+```
+
+With this, I now can handle the `label` attribute through inheritance:
+
+```python
+def __init__(self, label, x, y):
+    super().__init__(label) 
+    # Point class code...
+```
+
+With this, I can now add the required labels which I will then handle in the creation of a legend for the map.
+
+#### Displaying a legend
+
+Now that I have the `label` functionality from `Point`, I can now set a label string to store in the label. Currently, I am using this when I am creating the user location `Point` object, adding `"User Location"` as the label within `UserInterface` user location creation function.
+
+Afterwards, when I am handling the points objects to plot on the map, I can now use `get_label()` method to grab the appropriate label of each point and using `plt.legend()` to display the legend.
+
+This now allows me to plot the user location and correctly show the legend linked to said point.
+
+### Relevant Commits
+
+8e74744b57bb631c132ab898a2ce2c8161af7bec - Feature: Created Geometry parent class and gave Point inheritance. Geometry used to give label names to all future vector objects.
+
+f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to user location Point object.
+
+14dadb9730db914448964b74025e7a09229f327c - Feature: added user location label to plot using Point object methods. Added legend to plot.
