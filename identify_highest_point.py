@@ -24,8 +24,8 @@ class HighestPoint:
 
     def create_buffer(self, user_location, radius_km=5):
         """
-        Creates a circular buffer of specified radius around the user's location.
-        We use shapely for creating the buffer, but you can manually create it.
+        Creates a circular buffer of specified radius around user's location.
+        We use shapely for creating the buffer, but can manually create it.
         """
         # Create a point from the user's location
         user_point = ShapelyPoint(user_location.get_x(), user_location.get_y())
@@ -35,7 +35,7 @@ class HighestPoint:
 
     def rasterize_buffer(self, buffer_geom):
         """
-        Rasterize the buffer geometry to match the elevation raster's resolution.
+        Rasterize buffer geometry to match the elevation raster's resolution.
         """
         # Create a mask for the raster extent based on buffer geometry
         mask = geometry_mask(
@@ -48,7 +48,9 @@ class HighestPoint:
 
     def find_highest_point_within_radius(self, user_location, radius_km=5):
         # Step 1: Calculate user's pixel location in the raster
-        user_row, user_col = rowcol(self.__elevation_transform, user_location.get_x(), user_location.get_y())
+        user_row, user_col = rowcol(self.__elevation_transform, 
+                                    user_location.get_x(), 
+                                    user_location.get_y())
 
         # Step 2: Convert radius to pixels
         pixel_size = self.__elevation.transform[0]
@@ -78,14 +80,17 @@ class HighestPoint:
         col_off = int(window.col_off)
         width = int(window.width)
 
-        mask_subset = buffer_mask[row_off:row_off + height, col_off:col_off + width]
-        elevation_data[~mask_subset] = np.nan  # Mask out areas outside the buffer
+        mask_subset = buffer_mask[row_off:row_off + height, 
+                                  col_off:col_off + width]
+        # Mask out areas outside the buffer
+        elevation_data[~mask_subset] = np.nan  
 
         # Step 7: Find the highest elevation within the buffer
         highest_elevation = np.nanmax(elevation_data)
 
         # Get the row and col of the highest point within the buffer
-        max_row, max_col = np.unravel_index(np.nanargmax(elevation_data), elevation_data.shape)
+        max_row, max_col = np.unravel_index(np.nanargmax(elevation_data), 
+                                            elevation_data.shape)
 
         # Convert row and col to Easting/Northing
         highest_easting, highest_northing = rasterio.transform.xy(
@@ -95,4 +100,5 @@ class HighestPoint:
         highest_easting = round(highest_easting)
         highest_northing = round(highest_northing)
 
-        return elevation_data, highest_elevation, (highest_easting, highest_northing)
+        return elevation_data, highest_elevation, (highest_easting, 
+                                                   highest_northing)

@@ -12,7 +12,8 @@ class Plotter:
         x_points = [p.get_x() for p in self.points]
         y_points = [p.get_y() for p in self.points]
 
-        # Create the hull's x and y coordinates, making sure to close the hull by connecting the last point to the first
+        # Create the hull's x and y coordinates, 
+        # making sure to close the hull by connecting last point to first
         hull_points = self.hull + [self.hull[0]]
         x_hull = [p.get_x() for p in hull_points]
         y_hull = [p.get_y() for p in hull_points]
@@ -20,7 +21,7 @@ class Plotter:
         # Create the plot
         plt.figure(figsize=(8, 8))
         plt.scatter(x_points, y_points, label="Points", color='blue')
-        plt.plot(x_hull, y_hull, 'r-', label="Convex Hull", lw=2)  # Plot the hull
+        plt.plot(x_hull, y_hull, 'r-', label="Convex Hull", lw=2)  # Plot hull
 
         # Annotate each point with its coordinates
         for i, point in enumerate(self.points):

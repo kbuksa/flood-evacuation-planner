@@ -83,7 +83,7 @@ class MapVisualiser:
         return ((point_y - py1) / (py2 - py1)) * (px2 - px1) + px1
     
     def rey_casting_algorithm(self, point_x, point_y, polygon):
-        """Ray casting algorithm to determine of point is inside the polygon"""
+        """Ray casting algorithm to determine if point is inside polygon"""
     
         # Set count for how many intersections
         intersect_count = 0
@@ -127,7 +127,8 @@ class MapVisualiser:
                 # Splits MultiPolygon into respective polygons
                 for single_polygon in polygon.geoms:
                     # Handles ray casting algorithm for separate polygon
-                    if self.rey_casting_algorithm(point_x, point_y, single_polygon):
+                    if self.rey_casting_algorithm(point_x, point_y, 
+                                                  single_polygon):
                         return True
                 return False
             
@@ -216,7 +217,8 @@ class MapVisualiser:
         
         # Plot all markers in self.__point_list as red points
         for point in self.__point_list:
-            ax.plot(point.get_x(), point.get_y(), 'ro', label=point.get_label())
+            ax.plot(point.get_x(), point.get_y(), 
+                    'ro', label=point.get_label())
 
         # Set plot limits using given boundaries
         ax.set_xlim(min_x, max_x)

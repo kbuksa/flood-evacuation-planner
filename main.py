@@ -21,6 +21,15 @@ def main():
     
     Task 5: Loading the base map, elevation raster and shapefile onto
     a plot, overlaying one another correctly
+
+    Task 6: Loads elevation raster to be in a 5km buffer around point,
+    Identifies the highest point within that buffer.
+
+    Extras:
+
+    Ray-Casting Algorithm: Identifies if the entered point is WITHIN
+    the Isle of Wight multipolygon. Standardised to work on any other
+    shapefile for reusability & good coding practices.
     """
     # File paths for base map, elevation, and shapefile
     map_file = "Material/background/raster-50k_2724246.tif"
