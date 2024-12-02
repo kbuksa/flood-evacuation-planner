@@ -23,9 +23,9 @@ def main():
     a plot, overlaying one another correctly
     """
     # File paths for base map, elevation, and shapefile
-    map_file = r'E:\UCL\96_Geospatial Programming\assignment\Material\background\raster-50k_2724246.tif'
-    elevation_file = r'E:\UCL\96_Geospatial Programming\assignment\Material\elevation\SZ.asc'
-    shapefile_iow = r'E:\UCL\96_Geospatial Programming\assignment\Material\shape\isle_of_wight.shp'
+    map_file = "Material/background/raster-50k_2724246.tif"
+    elevation_file = "Material/elevation/SZ.asc"
+    shapefile_iow = "Material/shape/isle_of_wight.shp"
 
     # Boundary box coordinates
     BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
@@ -35,6 +35,7 @@ def main():
     program_ui = UserInterface()
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
+    highest_point_finder = HighestPoint()
 
     # Store user location
     user_location = program_ui.input_location()
@@ -73,25 +74,17 @@ def main():
         map_boundaries = map_visualiser.set_map_boundary(user_location)
         map_visualiser.display_map(map_boundaries)
 
-        # Identify the highest point
-        # Instantiate the HighestPoint class
-        highest_point_finder = HighestPoint()
-
         # Load the elevation raster
-        highest_point_finder.load_elevation_raster(r'E:\UCL\96_Geospatial Programming\assignment\Material\elevation\SZ.asc')
+        highest_point_finder.load_elevation_raster(elevation_file)
 
         # Find the highest point within a specified radius
-        elevation_data, highest_elevation, highest_coords = highest_point_finder.find_highest_point_within_radius(
+        elevation_data, highest_elevation, highest_coords = \
+            highest_point_finder.find_highest_point_within_radius(
             user_location, radius_km=5)
 
         # Display the result
-        print(f"The highest point within the radius has an elevation of {highest_elevation} meters.")
-        print(f"The coordinates of the highest point are: {highest_coords}")
-
-        # map_visualiser.plot_highest_point(elevation_data)
-
-
-        #
+        print(f"Elevation of highest point: {highest_elevation}m")
+        print(f"Coordinates of highest point: {highest_coords}")
 
 if __name__ == "__main__":
     main()
