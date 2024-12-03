@@ -320,4 +320,39 @@ f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to
 
 #### 24165725 Branch
 
-06625f582461429bd1ba2e8ddeae9779a7b4af3b - Feature: adding read_road_nodes function to nearest_itn.py
+06625f582461429bd1ba2e8ddeae9779a7b4af3b - Feature: adding read_road_nodes function to nearest_itn.py 
+
+#### 24169591---azra Branch
+
+7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
+
+2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py in personal branch to begin Task 7.
+
+## Week 8
+
+### Tasks Accomplished This Week
+- Began on finding other available routes for creativity marks in `multiple_route_display.py`:
+  - Read solent_itn.json file to retrieve all the nodes as taught in lecture on reading files
+  - Create graph representation of the nodes using scripts as taught in lecture
+    - The start node is found via the user's location followed by finding the nearest node from the user's location
+  - Attempted to visualise up to 3 routes to be used as an overlay to the basemap of the Isle of Wight:
+    - This is done by visualising the different edges in 3 different colours (i.e blue, green and orange)
+    - The purpose of this algorithm is to display to the user on the other options available for evacuation
+    - The initial plan for this algorithm is to create a Multi-Criteria Decision Analysis (MCDA) of the routes but    
+    because of the current obstacle of the large graph representation, this has turned into a multiple route display algorithm. This will be discussed with the other group members on the desired outcome of the algorithm. 
+
+### Goals for Next Week
+
+- Complete `multiple_route_display.py` to be implemented `with main.py`
+- Implement other supporting ideas for creativity marks:
+    - Any of the convex hull algorithm to be implemented with other programmes.
+
+### Relevant Commits
+
+#### 24169591---azra Branch
+
+9d813d21aa16e7c9372055000815c7d2183f26a1: feat: MCDA of all route paths (program is incomplete and deleted nearest_transport_network.py is deleted as the task is completed by another group member already given that the deleted file is only in pseudocode format).
+
+e0aab4110ecb1f899da4515212bfdad7665d3888: feat: MCDA of all routes (finding all routes via solent_itn.json file and attempt to visualise all routes for user).
+
+b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_display.py to display up to 3 routes for user and update on Week 8 Individual diary.
