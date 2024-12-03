@@ -331,6 +331,7 @@ f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to
 ## Week 8
 
 ### Tasks Accomplished This Week
+
 - Began on finding other available routes for creativity marks in `multiple_route_display.py`:
   - Read solent_itn.json file to retrieve all the nodes as taught in lecture on reading files
   - Create graph representation of the nodes using scripts as taught in lecture
@@ -340,12 +341,17 @@ f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to
     - The purpose of this algorithm is to display to the user on the other options available for evacuation
     - The initial plan for this algorithm is to create a Multi-Criteria Decision Analysis (MCDA) of the routes but    
     because of the current obstacle of the large graph representation, this has turned into a multiple route display algorithm. This will be discussed with the other group members on the desired outcome of the algorithm. 
+- Created file to add ray casting algorithm, taking a user input location to check if it is within the polygon by checking the intersect count of the ray with the polygon.
+- Integrated the ray casting algorithm functions into the main project classes to work in the project.
+- Fixed a couple bugs blocking the program from running in main branch
+  - Fixed program styling to be in PEP8 style.
 
 ### Goals for Next Week
 
 - Complete `multiple_route_display.py` to be implemented `with main.py`
 - Implement other supporting ideas for creativity marks:
     - Any of the convex hull algorithm to be implemented with other programmes.
+- Add the highest point algorithm to work with the rest of the program to show on the map.
 
 ### Relevant Commits
 
@@ -356,3 +362,15 @@ f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to
 e0aab4110ecb1f899da4515212bfdad7665d3888: feat: MCDA of all routes (finding all routes via solent_itn.json file and attempt to visualise all routes for user).
 
 b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_display.py to display up to 3 routes for user and update on Week 8 Individual diary.
+
+#### 24130402 Branch
+
+- e187bc72cf9b3dc8fd6a78cec2072d025d5c1dd3 - Test feature: testing visual implementation of a ray casting algorithm.
+- d47e3c171bf906963a7061e9edb42638ef12ec64 - Feature TODO: Added ray tracing algorithm early concept. Handles multi polygon vectors. Currently does not pass the outside use case.
+- 679925452ce3e3c8afd00ef24266a8d5b5d35cf1 - Feature test: working ray casting algorithm to cast ray to right side. Using print statements to test the count of intersects & what approx coordinates the intersect occurs.
+- e89e87d5aff27e648496b75410d46fa09ca2b5c7 - Feature: removed extensive print statements, kept important ones. Added user location entry for testing any coordinates.
+- 2419e51129a538bf101916e7c422a344b2721012 - Feature: created ray casting algorithm to only show the user point and draw the ray on plot.
+- fbc31a9778b3e65a1216ca6bd5afc510b59e967f - Feature: added ray casting algorithm functionalities into the main project program.
+- ec7dd3cdec5e5ff3bd0ff793d95ed91884e0953e - Merge branch '24130402': Added Ray casting Algorithm; separate test file for confirmation and the working code implemented into main project.
+- 96cded71f82102fb5fa7f3be9ef6975b01aa9cb5 - Fix: Changed file variables to work for all users - common file pathing. Cleaned code to adhere to PEP8 Style.
+- 8a331617bb9a23f2daed22396d38d2d235cae845 - Styling Fix: Updated various project files to adhere to PEP8 Style character limit for each line. TODO: complete good docstring practice for all methods & standardise syntax use throughout the program.
