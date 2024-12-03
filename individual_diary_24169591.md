@@ -235,6 +235,8 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 
 ### Relevant Commits
 
-7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
+9d813d21aa16e7c9372055000815c7d2183f26a1: feat: MCDA of all route paths (program is incomplete and deleted nearest_transport_network.py is deleted as the task is completed by another group member alreadu)
 
-2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py in personal branch to begin Task 7.
+e0aab4110ecb1f899da4515212bfdad7665d3888: feat: MCDA of all routes (finding all routes via solent_itn.json file and attempt to visualise all routes for user)
+
+b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_display.py to display up to 3 routes for user and update on Week 8 Individual diary
