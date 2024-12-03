@@ -218,3 +218,23 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
 
 2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py in personal branch to begin Task 7.
+
+## Week 8
+
+### Tasks Accomplished This Week
+
+- Began on finding other available routes for creativity marks in `multiple_route_display.py`:
+  - Read solent_itn.json file to retrieve all the nodes as taught in lecture on reading files
+  - Create graph representation of the nodes using scripts as taught in lecture
+    - The start node is found via the user's location followed by finding the nearest node from the user's location
+  - Attempted to visualise up to 3 routes to be used as an overlay to the basemap of the Isle of Wight:
+    - This is done by visualising the different edges in 3 different colours (i.e blue, green and orange)
+    - The purpose of this algorithm is to display to the user on the other options available for evacuation
+    - The initial plan for this algorithm is to create a Multi-Criteria Decision Analysis (MCDA) of the routes but because of the current obstacle of the large graph representation, this has turned into a multiple route display algorithm. This will be discussed with the other group members. 
+
+
+### Relevant Commits
+
+7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
+
+2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py in personal branch to begin Task 7.
