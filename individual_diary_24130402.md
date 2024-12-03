@@ -539,3 +539,152 @@ This now allows me to plot the user location and correctly show the legend linke
 f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to user location Point object.
 
 14dadb9730db914448964b74025e7a09229f327c - Feature: added user location label to plot using Point object methods. Added legend to plot.
+
+## Week 8
+
+### Tasks Accomplished This Week
+
+#### Ray Casting Algorithm experiment
+
+This week I have decided to try focus on creating additional features outside of the project tasks to secure a couple creative marks. For this, I have decided to create the Ray-Cating Algorithm, taking inspiration from lecture 5 of the module. I have created a separate file to create an environment to test the algorithm on our resources.
+
+My plan was to utilise the Isle of Wight shapefile supplied to be the polygon to test the algorithm on. In this file, I wanted to test both the terminal output of the program and include a visual representation of the algorithm. I wanted to create the visualisation to be simple and easy to understand, hence why I am only using the shapefile and not including the basemap. I decide to colour the outline of the polygon black to easily distinguish its boundary and fill the interior light green to symbolise the land:
+
+```python
+# Overlay the shapefile 
+shape_data.plot(ax=ax, edgecolor="black", 
+                facecolor="lightgreen", linewidth=1)
+```
+
+I load the Isle of Wight shapefile in a similar way I load it within the `MapVisualiser` method.
+
+When I started working with the shapefile, I noticed that it was a MultiPolygon data type, so to be able to manipulate it, I had to separate each polygon from the multipolygon and analyse it separately. To do so, I firstly made a list to store all record polygons from the shapefile, in case there are multiple records in the dataframe:
+
+```python
+shape_data = gpd.read_file(shapefile_iow)
+
+# Create list to store all polygon records in shapefile
+all_polygons = []
+
+# Add each polygon geometry record into list
+for polygon in shape_data.geometry:
+    all_polygons.append(polygon)
+```
+
+I would then make a function `polygon_handling()` which takes the x- and y- coordinates of the point tested, along with the `all_polygons` list. This function would then take each record in `all_polygon` and loop over it, for each polygon, i then check if the record is a "MultiPolygon" and if it is, I create another loop to check for each geometry in the "MultiPolygon", I run the ray casting algorithm. 
+
+The code for the `polygon_handling()` function is below:
+
+```python
+def polygon_handling(point_x, point_y, polygon_list):
+
+    # Cycle through all records in list
+    for polygon in polygon_list:
+        # Check if the polygon is a MultiPolygon
+        if polygon.geom_type == "MultiPolygon":
+            # Splits MultiPolygon into respective polygons
+            for single_polygon in polygon.geoms:
+                # Handles ray casting algorithm for separate polygon
+                if rey_casting_algorithm(point_x, point_y, single_polygon):
+                    return True
+            return False
+        
+        # If polygon given is not a MultiPolygon
+        return rey_casting_algorithm(point_x, point_y, polygon)
+```
+
+For the `rey_casting_algorithm()` I take the same x- and y- coordinates and the single polygon that was extracted from the `polygon_handling()` code.
+
+`rey_casting_algorithm()` is the function that I created using our lecture material as inspiration. I first initialise a counter for checking how many times the ray intersects the polygon. I then split up the polygon into a list of its points.
+
+Using that list, I create a for loop to go over each point in the polygon, where I use the coordinates of the current polygon point and also look at the next point, storing their coordinates in variables. I will be using these two points to create a line to check if the ray intercepts it. 
+
+Since a polygon is created where the coordinates of the last point in the list (`polygon_points[-1]`) join back with the first coordinate (`polygon_points[0]`), I make a check that if the current point analysed in the loop is the last point, the second point will be the first point in the list:
+
+```python
+# For each point in polygon
+    for i in range(len(polygon_points)):
+        # Get the (x,y) of current and next point.
+        # Coordinates used to make line for intersection check
+        # with point ray
+        px1, py1 = polygon_points[i]
+
+        # checks if it is at last point to loop back to first point
+        if i == (len(polygon_points) - 1):
+            px2, py2 = polygon_points[0]
+        else: # If not at last point of coordinates, proceed to next coord
+            px2, py2 = polygon_points[i+1]
+        
+        # Continuing code...
+```
+
+Afterwards I have condition to check if the ray's y value is within the range of the line created from the polygon points, and that the polygon's y values are not the same (that means the polygon line is at the same gradient as the ray):
+
+```python
+# check if the ray is crossing vertices of polygon
+if (py1 < point_y) != (py2 < point_y):
+```
+
+If this condition passes, it then runs the `x_intercept()` function to find the x- value of the intercept between the ray and the polygon line. This function takes the 2 polygon coordinates and the y value of the ray.
+
+```python
+def x_intercept(point_y, px1, py1, px2, py2):
+    # calculation for the x intercept
+    return ((point_y - py1) / (py2 - py1)) * (px2 - px1) + px1
+```
+
+I use the result of this function in my next condition to check if the x-intercept value is greater than the point's x value, checking if the point is to the right of the intercept (as I am running the ray going to the right, from the point), and if so, increment the count:
+
+```python
+# check if the intercept is right of point
+if point_x < x_intersect:
+    # Counter incremented
+    intersect_count += 1
+```
+
+At the end of the loop, I return a boolean:
+
+```python
+# Return boolean of check if odd number of intersections
+return intersect_count % 2 == 1
+```
+
+#### Converting the Ray Casting file into class methods to use in main project
+
+The ray casting algorithm works well inside its closed environment, but to make it work with the project files, I need to integrate it into the class files we use and update the main program to collaborate with the new functions and find if the entered user point is inside the Isle polygon
+
+`MapVisualiser` Class:
+
+- Added a new attributes to hold all the polygons in a list - `self.__all_polygons` and another to hold the loaded shapefile `self.__loaded_shapefile`;
+- Added into the `load_shapefile()` function the for loop to add all polygon geometry records into the list `self.__all_polygons`;
+- Added the `polygon_handling()`, `rey_casting_algorithm()` and `x_intercept()` functions into the class;
+- Added new function `is_point_in_shapefile()` to take the user point, to run the ray casting functions and return the result of the algorithm.
+
+`UserInterface` Class:
+
+- Added a `within_shapefile_check() to return a terminal result if the user point is within the Isle of Wight.
+
+`main.py` file:
+Running the created functions to check if the point is inside the isle's polygon and return the `UserInterface` output.
+
+As a result, this new feature now checks if the point is inside the polygon, after checking if it is within the set box boundary. The result is printed into the terminal to share the results, along with the number of intersections of ray with the polygon as a visual confirmation of the expected algorithm output. If the point is outside the polygon, the program ends.
+
+#### Merged ray casting algorithm to main and fixed program styling
+
+With the ray casting algorithm now complete, I now merge my new changes into the main branch, to integrate it with the remainder of the programs. I had to make minor tweaks as there were several issues with the variables holding the material files used not being standardised in accordance to the GitHub file structure. Additionally, there were issues with a previous merge done by another team member causing errors and bugs due to the code structure being incorrect.
+
+After fixing the issues and resolving merge conflicts, the ray casting algorithm was now added!
+
+Additionally, I went through the project to correct any styling that does nto adhere to PEP8 Styling.
+
+### Relevant Commits
+
+- e187bc72cf9b3dc8fd6a78cec2072d025d5c1dd3 - Test feature: testing visual implementation of a ray casting algorithm.
+- d47e3c171bf906963a7061e9edb42638ef12ec64 - Feature TODO: Added ray tracing algorithm early concept. Handles multi polygon vectors. Currently does not pass the outside use case.
+- 679925452ce3e3c8afd00ef24266a8d5b5d35cf1 - Feature test: working ray casting algorithm to cast ray to right side. Using print statements to test the count of intersects & what approx coordinates the intersect occurs.
+- e89e87d5aff27e648496b75410d46fa09ca2b5c7 - Feature: removed extensive print statements, kept important ones. Added user location entry for testing any coordinates.
+- 2419e51129a538bf101916e7c422a344b2721012 - Feature: created ray casting algorithm to only show the user point and draw the ray on plot.
+- fbc31a9778b3e65a1216ca6bd5afc510b59e967f - Feature: added ray casting algorithm functionalities into the main project program.
+- ec7dd3cdec5e5ff3bd0ff793d95ed91884e0953e - Merge branch '24130402': Added Ray casting Algorithm; separate test file for confirmation and the working code implemented into main project.
+- 96cded71f82102fb5fa7f3be9ef6975b01aa9cb5 - Fix: Changed file variables to work for all users - common file pathing. Cleaned code to adhere to PEP8 Style.
+- 8a331617bb9a23f2daed22396d38d2d235cae845 - Styling Fix: Updated various project files to adhere to PEP8 Style character limit for each line. TODO: complete good docstring practice for all methods & standardise syntax use throughout the program.
