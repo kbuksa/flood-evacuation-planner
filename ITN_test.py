@@ -28,24 +28,39 @@ def main():
         # Insert into index
         idx.insert(n, (x, y, x, y), point)
     
-    # Find the nearest node to user point and return without object wrapper
-    nearest_node = list(idx.nearest(user_point, 1, objects=True))
+    # Find nearest node to user point & return without object wrapper ('raw')
+    # Getting the object in a list to see its features
+    # Grabbing only the first (and only) item in list: [0]
+    nearest_node = list(idx.nearest(user_point, 1, objects='raw'))[0]
 
     # Confirming that there is in fact a nearest node found
-    # Checking if there is only 1 item
-    print("Nearest node: ", nearest_node,
+    # Checking if there is only 1 item that has 3 variables
+    print("Nearest node: \n", nearest_node,
           "\nCount of nearest nodes: ", len(nearest_node))
+
+    # Grab all the variables of the node
+    nearest_node_fid = nearest_node['fid']
+    nearest_node_descriptiv = nearest_node['descriptiv']
+    nearest_node_geometry = nearest_node['geometry']
+
+    # Separate the x- and y- values to use for plotting
+    nearest_node_x = nearest_node_geometry.x
+    nearest_node_y = nearest_node_geometry.y
 
     # Creating plot for shapefile attributes
     fig, ax = plt.subplots(figsize=(10, 10))
 
-    iow.plot(ax=ax, facecolor="none", edgecolor="black") # IoW outline
+    iow.plot(ax=ax, facecolor="none", edgecolor="black") # IoW outline plot
     ax.plot(user_point[0], user_point[1], 
-            'ro', label="user point") # User point
-    iow_road_nodes.plot(ax=ax, markersize=0.5, alpha=0.4, 
-                        color="blue", label="road nodes") # Road nodes
+            'o', color="red",
+              label="user point") # User point plot
+    ax.plot(nearest_node_x, nearest_node_y, 
+            'o', color="darkgreen", 
+            label="nearest node to user point") # Nearest node to user plot
+    iow_road_nodes.plot(ax=ax, markersize=0.9, alpha=0.4, 
+                        color="blue", label="road nodes") # Road nodes plot
     iow_road.plot(ax=ax, linewidth=0.8, alpha=0.4,
-                  color="green", label="road links") # Road links
+                  color="gray", label="road links") # Road links plot
     plt.legend()
     plt.show()
 
