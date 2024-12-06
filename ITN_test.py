@@ -2,6 +2,40 @@ from rtree import index
 import networkx as nx
 import geopandas as gpd
 import matplotlib.pyplot as plt
+
+def node_index_insertion(idx, node_file):
+    """
+    Takes node data and iterates over each record to extract x & y values
+    to insert into tree index.
+    """
+    # Iterate over all records in road nodes dataframe
+    for n, point in node_file.iterrows():
+        # Get the x and y coords from geometry column
+        x, y = point.geometry.x, point.geometry.y
+
+        # Insert into index
+        idx.insert(n, (x, y, x, y), point)
+
+def nearest_node_to_point(query_point, idx):
+    """
+    Use given query_point to find & return nearest node coordinates
+    
+    Extracts the geometry to grab the x- and y- values of the node.
+    Returns x and y of node.
+    """
+    nearest_node = list(idx.nearest(query_point, 1, objects='raw'))[0]
+
+    # Grab all the variables of the node
+    nearest_node_fid = nearest_node['fid']
+    nearest_node_descriptiv = nearest_node['descriptiv']
+    nearest_node_geometry = nearest_node['geometry']
+
+    # Separate the x- and y- values to use for plotting
+    nearest_node_x = nearest_node_geometry.x
+    nearest_node_y = nearest_node_geometry.y
+    
+    # Returns node coordinates
+    return nearest_node_x, nearest_node_y
     
 def main():
     # Storing file paths to be used
@@ -21,47 +55,15 @@ def main():
     # Creating an rtree index
     idx = index.Index()
 
-    # Iterate over all records in road nodes dataframe
-    for n, point in iow_road_nodes.iterrows():
-        # Get the x and y coords from geometry column
-        x, y = point.geometry.x, point.geometry.y
+    # Run function to add nodes to index
+    node_index_insertion(idx, iow_road_nodes)
 
-        # Insert into index
-        idx.insert(n, (x, y, x, y), point)
-    
-    # Find nearest node to user point & return without object wrapper ('raw')
-    # Getting the object in a list to see its features
-    # Grabbing only the first (and only) item in list: [0]
-    nearest_node = list(idx.nearest(user_point, 1, objects='raw'))[0]
+    # Finding coordinates of nearest node to user point
+    user_node_x, user_node_y = nearest_node_to_point(user_point, idx)
 
-    # Confirming that there is in fact a nearest node found
-    # Checking if there is only 1 item that has 3 variables
-    print("Nearest node: \n", nearest_node,
-          "\nCount of nearest nodes: ", len(nearest_node))
-
-    # Grab all the variables of the node
-    nearest_node_fid = nearest_node['fid']
-    nearest_node_descriptiv = nearest_node['descriptiv']
-    nearest_node_geometry = nearest_node['geometry']
-
-    # Separate the x- and y- values to use for plotting
-    nearest_node_x = nearest_node_geometry.x
-    nearest_node_y = nearest_node_geometry.y
-
-    # Find nearest node to highest point 
-    # Return without object wrapper ('raw')
-    # Getting the object in a list to see its features
-    # Grabbing only the first (and only) item in list: [0]
-    nearest_highest_node = list(idx.nearest(highest_point_test, 1, objects='raw'))[0]
-
-    # Grab all the variables of the node
-    highest_node_fid = nearest_highest_node['fid']
-    highest_node_descriptiv = nearest_highest_node['descriptiv']
-    highest_node_geometry = nearest_highest_node['geometry']
-
-    # Separate the x- and y- values to use for plotting
-    highest_node_x = highest_node_geometry.x
-    highest_node_y = highest_node_geometry.y
+    # Finding coordinates of nearest node to highest point
+    highest_node_x, highest_node_y = nearest_node_to_point(highest_point_test, 
+                                                           idx)
 
     # Creating plot for shapefile attributes
     fig, ax = plt.subplots(figsize=(10, 10))
@@ -70,7 +72,7 @@ def main():
     ax.plot(user_point[0], user_point[1], 
             'o', color="red",
               label="user point") # User point plot
-    ax.plot(nearest_node_x, nearest_node_y, 
+    ax.plot(user_node_x, user_node_y, 
             'o', color="darkgreen", 
             label="nearest node to user point") # Nearest node to user plot
     
@@ -87,9 +89,6 @@ def main():
                   color="gray", label="road links") # Road links plot
     plt.legend()
     plt.show()
-
-    
-
 
 if __name__ == "__main__":
     main()
