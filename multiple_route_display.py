@@ -15,7 +15,7 @@ class MultipleRoutes():
     Show users alternative routes displayed on the map of Isle of Wight.
     '''
     def __init__(self, json_file, elevation_file, node_shapefile, map_shapefile, road_shapefile):
-        with open(json_file, "r"):
+        with open(json_file, "r") as file:
             road_data = json.load(json_file)
         self.road_links = road_data["roadlinks"]
         self.graph = self.create_graph()
@@ -184,7 +184,7 @@ class MultipleRoutes():
 
         ax.legend(loc="upper left", fontsize=10)
         ax.set_aspect('equal')
-        ax.set_tiele("Evacuation Routes to the Highest Point")
+        ax.set_title("Evacuation Routes to the Highest Point")
         plt.show()
 
     def test(self, user_location):
