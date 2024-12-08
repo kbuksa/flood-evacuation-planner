@@ -16,7 +16,7 @@ class MultipleRoutes():
     '''
     def __init__(self, json_file, elevation_file, node_shapefile, map_shapefile, road_shapefile):
         with open(json_file, "r") as file:
-            road_data = json.load(json_file)
+            road_data = json.load(file)
         self.road_links = road_data["roadlinks"]
         self.graph = self.create_graph()
 
