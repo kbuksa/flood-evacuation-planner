@@ -72,7 +72,7 @@ class MultipleRoutes():
         '''
         Graph representation as taught in lecture
         '''
-        G = nx.Graph
+        G = nx.Graph()
         for link_id, link_attrs in self.road_links.items():
             start = link_attrs["start"]
             end = link_attrs["end"]
