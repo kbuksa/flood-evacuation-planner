@@ -134,11 +134,11 @@ class MultipleRoutes():
 
         fig, ax = plt.subplots(figsize=(15,10)) #Set for better visualtion
 
-        self.map_gdf.plot(ax=ax, color='lightgray', edgecolor='black', 
+        self.map_gdf.plot(ax=ax, color='white', edgecolor='black', 
                           label="Map")
-        self.road_gdf.plot(ax=ax, color='gray', linewidth=0.5, alpha=0.5, 
+        self.road_gdf.plot(ax=ax, color='lightgray', linewidth=0.5, alpha=0.5, 
                            label="Roads")
-        self.node_gdf.plot(ax=ax, color='gray', markersixe=5, alpha=0.6, 
+        self.node_gdf.plot(ax=ax, color='lightgray', markersize=5, alpha=0.6, 
                            label="Nodes")
         
         pos = {node: tuple(data['coords']) for node, data in self.graph.nodes(data=True)}
@@ -152,7 +152,7 @@ class MultipleRoutes():
             edges = [(route[j], route[j+1]) for j in range (len(route) - 1)]
             nx.draw_networkx_edges(
                 self.graph, pos, edgelist=edges,
-                edge_color=colors[i % len(colors)], width=1.5, alpha=0.8, ax=ax,
+                edge_color=colors[i % len(colors)], width=3, alpha=0.8, ax=ax,
                 label=f"Route {i+1}" if i > 0 else None
             )
         # Used ChatGPT to debug in lines 143-148
@@ -202,9 +202,15 @@ class MultipleRoutes():
         #Generate multiple routes (i.e up to 3 alternative routes)
         routes = []
         for _ in range(3):
-            route = self.get_route(self.graph, start_node_id, highest_node_id)
+            graph_copy = self.graph.copy()
+            self.update_weights(graph_copy)
+            for edge in graph_copy.edges:
+                graph_copy.edges[edge]['weight'] += np.random.uniform(5)
+            route = nx.shortest_path(graph_copy, source=start_node_id, target=highest_node_id, weight='weight')
             routes.append(route)
-            #Utilised ChatGPT to assist in debugging on formualtion of alternative routes
+            # Utilised ChatGPT to assist in debugging on formualtion of alternative routes
+            # URL reference for assistance on random weightings for alternative routes:
+            # https://stackoverflow.com/questions/31804117/how-to-create-a-random-networkx-graph-with-random-weights
 
         #Visualise all routes on the map
         self.visualise_routes(routes, start_node_id, highest_node_id)
