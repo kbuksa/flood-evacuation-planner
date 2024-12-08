@@ -223,7 +223,7 @@ def main():
     user_location = (439619, 85800)
 
     #Find and visualise all possible routes from user's location)
-    route_selector.test(user_location, elevation_file)
+    route_selector.test(user_location)
 
 if __name__ == '__main__':
     main()
