@@ -36,9 +36,9 @@ class MultipleRoutes():
         elevation_data = []
         with open(elevation_file, "r") as file:
             for _ in range(6): # Skip the first 6 lines of metadata
-                 file.readline()
+                file.readline()
             for line in file:
-                 elevation_data.append([float(x) for x in line.split()])
+                elevation_data.append([float(x) for x in line.split()])
         return np.array(elevation_data)
     
     def get_highest_elevation(self):
@@ -58,7 +58,8 @@ class MultipleRoutes():
         if not hasattr (self, 'spatial_index'):
             self.spatial_index = index.Index()
             for idx, row in self.node_gdf.iterrows():
-                x , y = row['x'], row['y']
+                geom = row.geometry
+                x , y = geom.x, geom.y
                 self.spatial_index.insert(idx, (x,y,x,y))
         
         nearest_idx = list(self.spatial_index.nearest((point[0], point [1], point [0], point [1]), 1)) [0]
@@ -67,6 +68,7 @@ class MultipleRoutes():
     
     # URL reference for spatial index insert:
     # https://rtree.readthedocs.io/en/latest/class.html#rtree.index.Index
+    # Utilised geometry to extract x and y coordinates from the geometry column
 
     def create_graph(self):
         '''
@@ -216,8 +218,8 @@ def main():
     elevation_file = "/Users/azrahusaini/Downloads/Material 2/elevation/SZ.asc"
     json_file = "/Users/azrahusaini/Downloads/Material 2/itn/solent_itn.json"
 
-    #Create instance for multiple routes
-    route_selector = MultipleRoutes(json_file, road_shapefile, node_shapefile, map_shapefile, elevation_file)
+    #Create instance for multiple routes (Debugged with ChatGPT on order of argument)
+    route_selector = MultipleRoutes(json_file, elevation_file, node_shapefile, map_shapefile, road_shapefile)
 
     #Test with user's location in Task 8
     user_location = (439619, 85800)
