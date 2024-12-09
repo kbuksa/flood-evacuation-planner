@@ -27,11 +27,12 @@ class MultipleRoutes():
         self.elevation_data = self.load_elevation_data(elevation_file)
         
         # Json file with itn nodes loaded with json package
-        # Shapefiles loaded using geopandas
+        # Shapefiles loaded using geopandas for roads and nodes visuals
+        # elevation file initialise for weightings to show alternative routes.
         
     def load_elevation_data(self, elevation_file):
         '''
-        Elevation asc file is loaded manually as taught in lecture
+        Elevation asc file is loaded as taught in lecture
         '''
         elevation_data = []
         with open(elevation_file, "r") as file:
@@ -211,6 +212,8 @@ class MultipleRoutes():
             # Utilised ChatGPT to assist in debugging on formualtion of alternative routes
             # URL reference for assistance on random weightings for alternative routes:
             # https://stackoverflow.com/questions/31804117/how-to-create-a-random-networkx-graph-with-random-weights
+            # https://stackoverflow.com/questions/3679694/a-weighted-version-of-random-choice
+
 
         #Visualise all routes on the map
         self.visualise_routes(routes, start_node_id, highest_node_id)
