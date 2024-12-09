@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 class MultipleRoutes():
     '''
     Show users alternative routes displayed on the map of Isle of Wight.
+    Utilises the concept of random weights to get alternative routes.
     '''
     def __init__(self, json_file, elevation_file, node_shapefile, map_shapefile, road_shapefile):
         with open(json_file, "r") as file:
