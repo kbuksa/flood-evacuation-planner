@@ -30,6 +30,10 @@ def main():
     Ray-Casting Algorithm: Identifies if the entered point is WITHIN
     the Isle of Wight multipolygon. Standardised to work on any other
     shapefile for reusability & good coding practices.
+
+    Multiple Evacuation Routes Display: Show users alternative routes displayed
+    on the map of Isle of Wight. Utilises the concept of random weights to 
+    get alternative routes.
     """
     # File paths for base map, elevation, and shapefile
     map_file = "Material/background/raster-50k_2724246.tif"
