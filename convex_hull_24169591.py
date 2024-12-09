@@ -38,7 +38,7 @@ class ConvexHull():
         with open(filePath, 'w', newline='') as n: 
                n.write('x,y\n') # Writes column names followed by a line break.
                for point in points:
-                    n.write(f"{point.get_x(), point.get_y()}\n")
+                    n.write(f"{point.get_x()}, {point.get_y()}\n")
     # ChatGPT was used as assistance to debug in writing column names (line 38)
 
     def LeftMostPoint(self,points):
