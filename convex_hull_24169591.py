@@ -19,9 +19,10 @@ class ConvexHull():
             
             for row in lines[1:]:
                 row = row.strip().split(',')
+                id = row [0]
                 x = int(row[1])
                 y = int(row[2])
-                points.append(Point(x, y)) 
+                points.append(Point(id, x, y)) 
                 # Point added to the list with rows stripped and split by ','
 
             print(f"Points read: {points}")
