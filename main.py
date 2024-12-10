@@ -2,10 +2,9 @@ from point import Point
 from user_interface import UserInterface
 from orientation_checker import OrientationChecker
 from map_visualiser import MapVisualiser
-from identify_highest_point import HighestPoint
+
 
 def main():
-        
     """
     Main function of program to utilise class methods and attributes.
 
@@ -18,7 +17,7 @@ def main():
 
     Task 3: Utilises classes created for various features of system.
     Current classes being - Point, UserInterface, OrientationChecker.
-    
+
     Task 5: Loading the base map, elevation raster and shapefile onto
     a plot, overlaying one another correctly
 
@@ -30,25 +29,20 @@ def main():
     Ray-Casting Algorithm: Identifies if the entered point is WITHIN
     the Isle of Wight multipolygon. Standardised to work on any other
     shapefile for reusability & good coding practices.
-
-    Multiple Evacuation Routes Display: Show users alternative routes displayed
-    on the map of Isle of Wight. Utilises the concept of random weights to 
-    get alternative routes.
     """
     # File paths for base map, elevation, and shapefile
-    map_file = "Material/background/raster-50k_2724246.tif"
-    elevation_file = "Material/elevation/SZ.asc"
-    shapefile_iow = "Material/shape/isle_of_wight.shp"
+    map_file = r"E:\UCL\96_Geospatial Programming\assignment\Material\background\raster-50k_2724246.tif"
+    elevation_file = r"E:\UCL\96_Geospatial Programming\assignment\Material\elevation\SZ.asc"
+    shapefile_iow = r"E:\UCL\96_Geospatial Programming\assignment\Material\shape\isle_of_wight.shp"
 
     # Boundary box coordinates
-    BOUNDARY_MIN = (430000, 80000) # Lower left box boundary check
-    BOUNDARY_MAX = (465000, 95000) # Upper right box boundary check
+    BOUNDARY_MIN = (430000, 80000)  # Lower left box boundary check
+    BOUNDARY_MAX = (465000, 95000)  # Upper right box boundary check
 
     # Initialise classes
     program_ui = UserInterface()
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
-    highest_point_finder = HighestPoint()
 
     # Store user location
     user_location = program_ui.input_location()
@@ -64,7 +58,7 @@ def main():
         if not point_check:
             print("Entered location is outside set boundary: Program exiting")
             quit()
-        
+
         # Display outcome if coordinates are in/out of isle boundaries
         shapefile_check = map_visualiser.is_point_in_shapefile(user_location)
         program_ui.within_shapefile_check(user_location, shapefile_check)
@@ -72,7 +66,7 @@ def main():
         if not shapefile_check:
             print("Entered location is not on land: Program exiting")
             quit()
-        
+
         # Get the triplet points (p, q, r) from user via the UI
         # p, q, r = program_ui.input_triplet_points()
         #
@@ -84,20 +78,41 @@ def main():
 
         # Storing Point objects and displaying map
         map_visualiser.add_point_to_list(user_location)
+
+        # Find the highest point within a specified radius
+        highest_elevation, highest_coords = map_visualiser.find_highest_point_within_radius()
+        # elevation_data, highest_elevation, highest_coords = \
+        #     highest_point_finder.find_highest_point_within_radius(
+        #     user_location, radius_km=5)
+        if highest_elevation:
+            print(f"Highest elevation within 5km: {highest_elevation} meters")
+            print(f"Coordinates of highest point: {highest_coords}")
+        else:
+            print("No valid elevation data found within the specified radius.")
+
+        highest_point = Point('highest_point', highest_coords[0], highest_coords[1])
+        # Storing highest_point Point objects
+        map_visualiser.add_point_to_list(highest_point)
+
+        # Find the 95% highest point within a specified radius
+        # the procedure is similar to that of finding the highest point
+        second_highest_elevation, second_highest_coords = \
+            map_visualiser.find_ninety_five_percent_highest_point_within_radius()
+
+        if second_highest_elevation:
+            print(f"95% Highest elevation within 5km: {second_highest_elevation} meters")
+            print(f"Coordinates of 95% highest point: {second_highest_coords}")
+        else:
+            print("No valid elevation data found within the specified radius.")
+
+        second_highest_point = Point('second_highest_point', second_highest_coords[0], second_highest_coords[1])
+        # Storing highest_point Point objects
+        map_visualiser.add_point_to_list(second_highest_point)
+
+        # Visualize maps
         map_boundaries = map_visualiser.set_map_boundary(user_location)
         map_visualiser.display_map(map_boundaries)
 
-        # Load the elevation raster
-        highest_point_finder.load_elevation_raster(elevation_file)
-
-        # Find the highest point within a specified radius
-        elevation_data, highest_elevation, highest_coords = \
-            highest_point_finder.find_highest_point_within_radius(
-            user_location, radius_km=5)
-
-        # Display the result
-        print(f"Elevation of highest point: {highest_elevation}m")
-        print(f"Coordinates of highest point: {highest_coords}")
 
 if __name__ == "__main__":
     main()
