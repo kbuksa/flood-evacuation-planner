@@ -688,3 +688,106 @@ Additionally, I went through the project to correct any styling that does nto ad
 - ec7dd3cdec5e5ff3bd0ff793d95ed91884e0953e - Merge branch '24130402': Added Ray casting Algorithm; separate test file for confirmation and the working code implemented into main project.
 - 96cded71f82102fb5fa7f3be9ef6975b01aa9cb5 - Fix: Changed file variables to work for all users - common file pathing. Cleaned code to adhere to PEP8 Style.
 - 8a331617bb9a23f2daed22396d38d2d235cae845 - Styling Fix: Updated various project files to adhere to PEP8 Style character limit for each line. TODO: complete good docstring practice for all methods & standardise syntax use throughout the program.
+
+## Week 9
+
+### Tasks Accomplished This Week
+
+#### Attempt at Task 7 to get the nearest ITN nodes to user and highest points
+
+This week I decided to attempt task 7 and find the closest road nodes to a created point. I wanted to experiment with this in an isolated environment. There were two ways I could approach this task, one was to use the json file supplied in the `ITN` folder, and the latter being using the road links and nodes shapefiles in the `roads` folder. I have decided to use the shapefiles, as this would allow me to easily visualise the road nodes and links on a map. 
+
+Since the road networks and nodes are both shapefiles, I can easily load the data with Geopandas, which would allow me to then use a series of manual print tests to identify what columns are in the table and how the data for each record is handled. The next step was to visualise the data to see how it looks and where it is, so I plotted it in matplotlib to see how it lines up with the Isle of Wight polygon.
+
+The next step was to begin working with the rtree package to place all the data in the nodes table into an rtree `Index` so I can then successfully use the nearest neighbour method for identifying the nearest node to a created point (user point in this scenario). To place the road node records into the `Index`, I required to use a for loop to go through each record:
+
+```python
+# Iterate over all records in road nodes dataframe
+for n, point in iow_road_nodes.iterrows():
+    # Get the x and y coords from geometry column
+    x, y = point.geometry.x, point.geometry.y
+
+    # Insert into index
+    idx.insert(n, (x, y, x, y), point)
+```
+
+I followed closely to the lecture example given when we learnt about rtrees. The difference here is since I am working with a Geopandas dataframe I need to use its unique method of iterating through each row of the table - `iterrows()` (function's child class is from Pandas, which is also viable in Geopandas). For each row, I would extract the x- and y- values from the geometry column and then use it to insert the point, setting each index point with the n variable.
+
+This now populates the `Index` with each node, which allows me to go onto the next step, finding the nearest node to the user point. To complete this, I first created a test user point by hard coding it in this case `user_point = (459619, 88800)` would be the test. I will then use `user_point` as the query argument in the `nearest()` method of Index and set the number of nearest to be found to be 1, as I only want the single nearest point.
+
+Initially, I set the objects as True, like in the lecture example. However after reading the documentation for it, this would return the nearest node in class form, which I found difficult to extract and get the coordinates to plot on the map. I then decided to set the objects parameter to `'raw'`, allowing the data to be return in its original form, how that record was in the Geopandas dataframe. To extract the specific data I needed, I made the nearest node variable to return in list form and to get only the first record, as there is only one item which is the one nearest node:
+
+```python
+nearest_node = list(idx.nearest(user_point, 1, objects='raw'))[0]
+```
+
+With this, I could now extract the different values from their column data:
+
+```python
+# Grab all the variables of the node
+nearest_node_fid = nearest_node['fid']
+nearest_node_descriptiv = nearest_node['descriptiv']
+nearest_node_geometry = nearest_node['geometry']
+
+# Separate the x- and y- values to use for plotting
+nearest_node_x = nearest_node_geometry.x
+nearest_node_y = nearest_node_geometry.y
+```
+
+Using `nearest_node_x` and `nearest_node_y`, I could now plot the nearest node to the user point on the map.
+
+#### Repeating the nearest node process for highest point and converting task to functions
+
+I would repeat the process of finding the nearest node from the same `Index` but I would set the query as a artificially created highest point variable, also plotting those points on a map to visualise the result.
+
+Since I am repeating the functionality of getting the nearest node and its coordinates, I have decided to create a function to complete that task for me, for simplicity:
+
+```python
+def nearest_node_to_point(query_point, idx):
+    """
+    Use given query_point to find & return nearest node coordinates
+    
+    Extracts the geometry to grab the x- and y- values of the node.
+    Returns x and y of node.
+    """
+    nearest_node = list(idx.nearest(query_point, 1, objects='raw'))[0]
+
+    # Grab all the variables of the node
+    nearest_node_fid = nearest_node['fid']
+    nearest_node_descriptiv = nearest_node['descriptiv']
+    nearest_node_geometry = nearest_node['geometry']
+
+    # Separate the x- and y- values to use for plotting
+    nearest_node_x = nearest_node_geometry.x
+    nearest_node_y = nearest_node_geometry.y
+    
+    # Returns node coordinates
+    return nearest_node_x, nearest_node_y
+```
+
+This function will do the same process as earlier, but allow it to be reused by giving the `Index` and query point as parameters to the function. This allows me to reuse this series of code to complete a nearest node search for however many points. It will also allow for an easier integration into the main project program, as the majority of the work is done within the function that can be transitioned into a class's method.
+
+To help with future integration of the code into future classes, I also decided to make a function that inserts a selected file's data into a selected `Index`:
+
+```python
+def node_index_insertion(idx, node_file):
+    """
+    Takes node data and iterates over each record to extract x & y values
+    to insert into tree index.
+    """
+    # Iterate over all records in road nodes dataframe
+    for n, point in node_file.iterrows():
+        # Get the x and y coords from geometry column
+        x, y = point.geometry.x, point.geometry.y
+
+        # Insert into index
+        idx.insert(n, (x, y, x, y), point)
+```
+
+### Relevant Commits
+
+- 4b277f1d4a0916f2174f14d200527a46d77cbc7c - New Feature: experimenting with node and link shapefiles from road to begin ITN analysis.
+- 13a119cde7a0f369ebd2cae1961eee4215004c12 - Feature progress: Managed to place all road nodes into rtree index and find a nearest point object. TODO: extract data about node to identify which one it is.
+- 7b5352c34631dd093a1a6518a6444e322a3ac1ca - Feature: extracted information about nearest to point and plotted it on the map.
+- 20a99b60d67a643d39403b06cd74572e329151f7 - Feature: plotted a fake test highest point coordinate and find its highest node to start working on Dijkstras shortest pathing.
+- 603a9c97f550a7d466b9519871cfd126e6c758a7 - Feature: converted repeating code to work in function to create resuable functions. Preparing to integrate work into main program.
