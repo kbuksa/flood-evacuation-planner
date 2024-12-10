@@ -381,6 +381,8 @@ b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_displa
 
 - Completed nearest ITN identification based on user point using road link and node shapefiles
 - Converted said ITN features into functions to allow for integration into main project for future
+- Completed a portion of the creativity marks (multiple_route_display.py) to show users 3 possible routes including the shortest route.
+  - This included the graph representation of the road link and node and finding the shortest route as crucial elements in running the programme.
 
 ### Goals for Next Week
 
@@ -397,3 +399,17 @@ b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_displa
 - 7b5352c34631dd093a1a6518a6444e322a3ac1ca - Feature: extracted information about nearest to point and plotted it on the map.
 - 20a99b60d67a643d39403b06cd74572e329151f7 - Feature: plotted a fake test highest point coordinate and find its highest node to start working on Dijkstras shortest pathing.
 - 603a9c97f550a7d466b9519871cfd126e6c758a7 - Feature: converted repeating code to work in function to create resuable functions. Preparing to integrate work into main program.
+
+#### 24169591---azra Branch
+
+d03647a638fc376302a0e6cf71f31f1a17006c3b: feat: calculate_weight, update_weights functions to fit with Naismith's Rule to get the shortest route (to debug this)
+
+ab3955535cf7c32cb67f14a8d16400c81a2ee3af: fix: ensured that JSON file is correcly read and typo on setting title for map
+
+12d8c9ef50c3f060280038172b2fbfa72b03d02d: update: removed elevation file as parameter in finding and visualing all possible routes in main function for testing
+
+c3f38c08b8c1ec0e63f113c31bba2e4f603edb50: fix: replaced json_file to file to read road_data
+
+d7750a5cb7301e3cb2f43b642924f628b6fda576: fix: added instantiate '()' in create graph function
+
+39433899a1bc4161e5966ada47165862a646fcbe: fix: read x and y coordinates using geom via geopandas in finding_nearest_node function
