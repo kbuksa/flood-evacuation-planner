@@ -374,3 +374,26 @@ b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_displa
 - ec7dd3cdec5e5ff3bd0ff793d95ed91884e0953e - Merge branch '24130402': Added Ray casting Algorithm; separate test file for confirmation and the working code implemented into main project.
 - 96cded71f82102fb5fa7f3be9ef6975b01aa9cb5 - Fix: Changed file variables to work for all users - common file pathing. Cleaned code to adhere to PEP8 Style.
 - 8a331617bb9a23f2daed22396d38d2d235cae845 - Styling Fix: Updated various project files to adhere to PEP8 Style character limit for each line. TODO: complete good docstring practice for all methods & standardise syntax use throughout the program.
+
+## Week 9
+
+### Tasks Accomplished This Week
+
+- Completed nearest ITN identification based on user point using road link and node shapefiles
+- Converted said ITN features into functions to allow for integration into main project for future
+
+### Goals for Next Week
+
+- Continue working on creative features for friday
+- Create presentation for Friday
+- Work on task 7 to integrate functionality into the program
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+- 4b277f1d4a0916f2174f14d200527a46d77cbc7c - New Feature: experimenting with node and link shapefiles from road to begin ITN analysis.
+- 13a119cde7a0f369ebd2cae1961eee4215004c12 - Feature progress: Managed to place all road nodes into rtree index and find a nearest point object. TODO: extract data about node to identify which one it is.
+- 7b5352c34631dd093a1a6518a6444e322a3ac1ca - Feature: extracted information about nearest to point and plotted it on the map.
+- 20a99b60d67a643d39403b06cd74572e329151f7 - Feature: plotted a fake test highest point coordinate and find its highest node to start working on Dijkstras shortest pathing.
+- 603a9c97f550a7d466b9519871cfd126e6c758a7 - Feature: converted repeating code to work in function to create resuable functions. Preparing to integrate work into main program.
