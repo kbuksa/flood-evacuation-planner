@@ -240,3 +240,136 @@ c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x a
 e0aab4110ecb1f899da4515212bfdad7665d3888: feat: MCDA of all routes (finding all routes via solent_itn.json file and attempt to visualise all routes for user)
 
 b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_display.py to display up to 3 routes for user and update on Week 8 Individual diary
+
+## Week 9
+
+### Tasks Accomplished This Week
+- Completed creativity marks on multiple display route:
+  `multiple_routes_display.py` was achieved by implementing the random weights in addition to the assignment in identifying shortest path using Djikstra's algorithm and Naismith's rule in the `test` function. The initial plan to implement a Multi-Criteria Decision Analysis as discussed the week prior proved to be unrealistic given the time constraint for the presentation this week hence the display of other possible routes could also be counted as part of the creativity marks. Additionally, I found that there may be insufficient data to support the MCDA in regards to this assignment (i.e I could only have elevation, nodes and links to play with where land use, cost files would have been very beneficial). Despite that, the `multiple_routes_display.py` shows users the other possible routes of up to 3 that they could take. 
+  
+  To help achieve this, I cohesively outlined on reading the files of Json file with itn nodes loaded with json package, the shapefiles loaded using geopandas for roads and nodes visuals, and elevation file initialise for weightings to show alternative routes and loaded using the numpy package. The reference for numpy reading of the highest elevation: https://realpython.com/numpy-max-maximum/. With the reference, the In addition, there was an attempt to try to design the code without the json file and only utilise the asc and shapefiles but was inconclusive due to difficulty in hardcoding in getting the node coordinates.
+
+  ```python
+  def get_highest_elevation(self):
+        max_elevation = np.max(self.elevation_data)
+        max_index = np.unravel_index(np.argmax(self.elevation_data), 
+                                     self.elevation_data.shape)
+        return max_index
+  ```
+  
+  Following that, I proceed with finding the nearest node using Rtree indexing format as taught in lecture. It is also important to note that utilisation of ChatGPT was used to implement geometry to the x and y coordinates using geopandas package instead of normally reading the x and y coordinates normally. Also, URL reference for spatial index insert formulation is as seen as below: https://rtree.readthedocs.io/en/latest/class.html#rtree.index.Index. The nearest index is then put into a list. The `find_nearest_node` function could be seen below:
+
+```python
+  def find_nearest_node(self, point):
+        '''
+        Rtree indexing format as taught in lecture
+        '''
+        if not hasattr (self, 'spatial_index'):
+            self.spatial_index = index.Index()
+            for idx, row in self.node_gdf.iterrows():
+                geom = row.geometry
+                x , y = geom.x, geom.y
+                self.spatial_index.insert(idx, (x,y,x,y))
+        
+        nearest_idx = list(self.spatial_index.nearest((point[0], point [1], point [0], point [1]), 1)) [0]
+
+        return self.node_gdf.iloc[nearest_idx]['fid']
+  ```
+
+  After the creation of the necessary graph creation to find the paths, I followed the material from lecture to create graph. Here, I had to make a tuple conversion as the terminal messages said before that the coordinates were not hashable. Hence, I had to use ChatGPT to debug to which suggested the solution to debug and come up with this current solution below. Then, I also added nodes and edges if the they were not found in the graph creation where the start coord was denoted as [0] and end node was denoted as [-1] whereas the the edges had parameters consisting of link ids from the link attrs, weight from the items of the `self.road_links.items()` to denote as the weight of the route
+
+  ```python
+  coords = tuple(link_attrs["coords"]) 
+  ```
+
+  In order to find the weight of the edges using Naismith's rule in Task 8, I had to use ChatGPT due to complexity of the task and time constraint to solve the task. Additionally, I understood Naismith's rule from this reference in terms of its formulation and code logic: https://medium.com/@sunside/naismith-aitken-langmuir-tranter-and-tobler-modeling-hiking-speed-4ff3937e6898. From here, ChatGPT suggested the usage of miles per hour (mph) to ease the formulation but this was then converted back to kilometres per hour (kmh) to fit with the criterias of the assignment. To successfully formulate this function, I had to denote start and end nodes as edges (length) of the graph, and the ascent is ensuresd to only have positive elevation with the help of ChatGPT: 
+
+```python
+  ascent = max(0, end_elevation - start_elevation)
+        # Accepts only positive elevation change
+
+        time = (length/speed_mps) + (ascent/10) * 60
+```
+
+  Subsequently, the weights were updated by the edges of the graph in the `update_weights` function from weight calculation from the function before. Finally, to successfully retrive the shortest route using NetworkX package and based on the material from lecture and documentation of NetworkX to formulate the shortest route where the updated weights of the graph are put as the current weight for the length of the route and then started from the start_node as the source and target as the highest elevation. This function to get the shortest route can be seen below:
+
+```python
+  def get_route(self, graph, start_node, end_node):
+        self.update_weights(graph)
+        route = nx.shortest_path(graph, source = start_node, target = end_node, 
+                                 weight = 'weight')
+        return route
+```
+
+  Finally, the routes are visualised using matplotlib package where the coordinates are again ensured to be in tuple format to avoid the unhashable error message and ensure that the code runs smoothly likely due to the fact the coordinates were not in an optimised format to be read by the programme to be read as x and y coordinates. To ensure optimised visualisation, the user location as start node, end node as highest elevation and possible routes are highlighted with high contrast colours while the other nodes, links, map of the Isle of Wight in a gray colour pallete. There was a problem in alignment of the files where I had to use ChatGPT to ensure smooth alighnment as debug:
+
+  ```python
+  minx, miny, maxx, maxy = self.map_gdf.total_bounds
+        minx = min(minx, start_coords[0], highest_coords[0])
+        miny = min(miny, start_coords[1], highest_coords[1])
+        maxx = max(maxx, start_coords[0], highest_coords[0])
+        maxy = max(maxy, start_coords[1], highest_coords[1])
+        ax.set_xlim(minx, maxx)
+        ax.set_ylim(miny, maxy)
+        # Used ChatGPT to assist on alignment of maps to enhance visualisation
+  ```
+  
+  The map was then set with the title as "Evacuation Routes to the Highest Point" with the legend set in the upper left. Besides that, the design of the `test` function to find the random weights where only up to 3 positive weights are only taken into consideration (as negative weights normally do not work in visualisation of the graph) to find the other routes could be seen below:
+
+
+  ```python
+  def test(self, user_location):
+        #Find highest elevation point in the elvation data
+        highest_point_coords = self.get_highest_elevation()
+
+        #Find nearest node to the highest elevation point
+        highest_node_id = self.find_nearest_node(highest_point_coords)
+
+        #Find the nearest node to the user's location
+        start_node_id = self.find_nearest_node(user_location)
+
+        #Generate multiple routes (i.e up to 3 alternative routes)
+        routes = []
+        for _ in range(3):
+            graph_copy = self.graph.copy()
+            self.update_weights(graph_copy)
+            for edge in graph_copy.edges:
+                graph_copy.edges[edge]['weight'] += np.random.uniform(5)
+            route = nx.shortest_path(graph_copy, source=start_node_id, target=highest_node_id, weight='weight')
+            routes.append(route)
+            # Utilised ChatGPT to assist in debugging on formualtion of alternative routes
+            # URL reference for assistance on random weightings for alternative routes:
+            # https://stackoverflow.com/questions/31804117/how-to-create-a-random-networkx-graph-with-random-weights
+            # https://stackoverflow.com/questions/3679694/a-weighted-version-of-random-choice
+
+
+        #Visualise all routes on the map
+        self.visualise_routes(routes, start_node_id, highest_node_id)
+  ```
+
+  It is important to note that the file is very long with the intention to make the programme run more cohesively. Although, the shortest path and highest elevation files will be seperated so as to make the files more efficient for submission and marking. 
+
+  
+### Relevant Commits
+
+8af9cbb7313dba5e110afdf3792b15f2d8aa86ec: update: relevant commits for week 8 individual diary
+
+d03647a638fc376302a0e6cf71f31f1a17006c3b: feat: calculate_weight, update_weights functions to fit with Naismith's Rule to get the shortest route (to debug this)
+
+ab3955535cf7c32cb67f14a8d16400c81a2ee3af: fix: ensured that JSON file is correcly read and typo on setting title for map
+
+12d8c9ef50c3f060280038172b2fbfa72b03d02d: update: removed elevation file as parameter in finding and visualing all possible routes in main function for testing
+
+c3f38c08b8c1ec0e63f113c31bba2e4f603edb50: fix: replaced json_file to file to read road_data
+
+d7750a5cb7301e3cb2f43b642924f628b6fda576: fix: added instantiate '()' in create graph function
+
+39433899a1bc4161e5966ada47165862a646fcbe: fix: read x and y coordinates using geom via geopandas in finding_nearest_node function
+
+ba0a5920e4014d986e4db84722c2aa60a455ebe2: feat: added random positive weights to visualise alternative routes on map and increase width size of alternative routes for enhanced visualisation
+
+34f385fc07da163d01d250eaa2e5efbd6403ad00: style: added comments for clarity and citations as URL references
+
+ef61445a59ce1cac0eca371f165fd38faa6ac6d4: style: added docstring for user clarity in code usage
+
+1a21ceab25a5b55b4f79b50e30e453c08d7c4442: style: renamed output file with student number for clarity in the main branch
