@@ -31,9 +31,9 @@ def main():
     shapefile for reusability & good coding practices.
     """
     # File paths for base map, elevation, and shapefile
-    map_file = r"E:\UCL\96_Geospatial Programming\assignment\Material\background\raster-50k_2724246.tif"
-    elevation_file = r"E:\UCL\96_Geospatial Programming\assignment\Material\elevation\SZ.asc"
-    shapefile_iow = r"E:\UCL\96_Geospatial Programming\assignment\Material\shape\isle_of_wight.shp"
+    map_file = "Material/background/raster-50k_2724246.tif"
+    elevation_file = "Material/elevation/SZ.asc"
+    shapefile_iow = "./Material/shape/isle_of_wight.shp"
 
     # Boundary box coordinates
     BOUNDARY_MIN = (430000, 80000)  # Lower left box boundary check
