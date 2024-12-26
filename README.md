@@ -106,3 +106,310 @@
 - 4c3fd9e748e93a33906842567fb62ce64564b570 feat: adding orientation.py file 
   for Task 2 (triplet orientation) and Task 3 (OOP for OrientationChecker).
 - e04caed34e654faed0b35220106b0a366fb3e58c Merge branch 'main' into '24169591---azra'
+
+#### 24165725 Branch
+
+- eabe798c78bd6e47d42751898484616ce4804c44 - updating point class
+
+## Week 3
+
+### Tasks Accomplished This Week
+
+- Refined Task 2 (renamed to `orientation.py`) and Task 3 (renamed to `orientation_checker`) 
+  to be more functional for users to input their coordinates.
+- Updated `MapVisualiser` class to handle base map and elevation raster files within its object methods.
+- Updated `MapVisualiser` methods, `load_base_map` and `load_elevation_raster` to take the assigned files and load the maps to a variable.
+- Created a complimentary `map_visualiser_test.py` to experiment with the `MapVisualiser` class, currently successfully created a test to successfully load and display the base map and elevation, however only completed it to display each individually.
+
+### Goals for Next Week
+  
+- Begin allocation of remaining tasks among group members (starting from Task 4)
+
+### Relevant Commits
+
+#### 24169591---azra Branch
+- 5124e457a4c756c95b50951842519f85ac8a4155 update: renamed individual diary 
+  to have own student name included. Added orientation_test file to 
+  test orientation function.
+- f75ed89d50e0f168191ca9fcba9e7c760c1e64fb refactor: renamed 
+  orientation_test.py to orientation.py and redesigned the code to enable user 
+  to input their coordinates. also, renamed orientation.py to 
+  orientation_checker.py and edited the code design for users to enter 
+  their coordinates.
+
+#### 24130402 Branch
+
+- 66502d0cfbdf2684db877b462d2467fa78306791 - feature: added features to load a base map and elevation based on the given file path.
+- 52b4c1d1b9d129d2b8af53217c9127da40939639 - feature test: created a test for MapVisualiser class to output background and elevation (currently on separate maps).
+
+#### 24165725 Branch
+
+- 4ee8d77875814f2332e3c07535c15d265cd01d04 - feature: updating convex_hull.py and orientation_checker.py
+
+## Week 4
+
+### Tasks Accomplished This Week
+
+- Used Rasterio to read and display the Isle of Wight base map and elevation rasters
+- Plot the Isle of Wight polygon vector file onto matplotlib
+- Plot the Isle of Wight base map and elevation raster into matplotlib
+  - Have the elevation raster overlay the basemap at an acceptable transparency level
+  - Use suitable designs to display the basemap and elevation for easy reading
+- Adjust the projection of the base map and elevation to be in the desired coordinate boundary
+  - Line up with the isle's shapefile
+- Adjust the plots axes to correctly position the rasters and vectors.
+- Create a colour bar to describe the elevation levels
+
+- Executed Task 4: 
+  - Created a ConvexHull class consisting of:
+    - Read and Write CSV file functions to read the x and y coordinates from input.csv;
+    - Following the given pseudocode, I attempted to design a code on the gift wrapping algorithm;
+    - Then, I created PlotConvexHull function for visualiation of the conves hull
+    - Finally, this was all called in the main program
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot
+- Create feature to add the created point by user onto the map, at the correct coordinate point
+- Decide which class to use to display the map plots (`MapVisualiser` or `UserInterface` class)
+  - Update the respective class with the code needed to plot graphs (use `map_visualiser_test.py` as template for code)
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+163301a65f3be90fef4b68f45a2b70c88a3f07d6 - feature: using matplotlib to plot base map and elevation on same plot. Added isle .shp file to use as reference. Maps require readjusting their plot extent as they are not aligned with shapefile (correct location).
+
+c4d822a50953ecb07d25b0ecfa78c2234635d575 - Feature: lined up the map and elevation layers accoring to their map bounds, overlaying perfectly with each other and with the shapefile.
+
+f9669953cbfc90e96695fe750d1a6ab930d224b0 - Feature: added colour bar to explain the elevation height in metres.
+
+#### 24169591---azra Branch
+
+- e153f4398fcd3bc7314b6819e47861362861cfee: feat: adding convex_hull.py and output.csv (will debug in the following week as input.csv could not be read)
+
+#### 24165725 Branch
+
+- 629bd3bae051bccbcfc5c4267074bcb3bcbbbbe4 - Feature: updating convex_hull.py and add a distance function into point.py
+
+- aec426443a5fe641465912971e19f4aec14e8b1d - Feature: updating convex_hull.py (adding an output function and wrapping the functions into Class ConvexHullGenerator) adding the output.csv
+
+
+## Week 5
+
+### Tasks Accomplished This Week
+
+- Converted `map_visualiser_test.py` code into a working method to be used with `MapVisualiser` class.
+  - Allows the plotting a base map, overlay it with an elevation raster and IoW shapefile
+- Added use of `MapVisualiser` into `main.py` to plot a map with elevation and shapefile
+  - Map generated only if the user input and functionality from previous tasks is successful
+- Edited 'convex_hull.py' code for the CSV to be read.
+
+### Goals for Next Week
+  
+- Incorporate the north arrow and scalebar to fit the map plot.
+- Add user input location to be plotted into the map if it passes the point checks.
+- Identify how to tackle future tasks.
+- Merge current work into main branch.
+- Complete ConvexHull class.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+a981d1b9af36233a09e60c158b795b40501f6baa - Feature: transformed map_visualiser_test.py code into a MapVisualiser method to plot and display the map.
+
+1678bcb637a94d933489e9e70388454a6a7dd5b8 - Feature: updated main() to now handle MapVisualiser and display the map plots.
+
+#### 24169591---azra Branch
+
+- 04bc687c943676f1ee86376094180bc5e6d1455c: refactor: edited ReadPointsFromCSV Function to make input.csv readable in ConvexHull Class
+
+- b27f42b966f40a2a009977f8384dd484635e2342: refactor: omitted initialiser function to simplify the OrientationChecker class to aid in development of ConvexHull class
+
+- 973927b97f39e3b57e54685ce4eb8b42d57b0dd4: refactor: omitted debug for ReadPointsFromCSV function
+
+#### 24165725 Branch
+
+- db2f2176f8d1073323d62e1af8d58ea8b3f1bf9b - Feature: updating convex_hull.py by adding new functions to checking missing points
+
+## Week 6
+
+### Tasks Accomplished This Week
+
+- Added feature to plot the user point as a red point IF it is within the required boundary.
+- Created the map plot to be 20km x 20km with the user point at the centre of the plot.
+- Converted the raster file to only load in a 5km x 5km window with the user point as the centre
+- Clipped the raster elevation to be shown at a 5km radius around the user point;
+  - User point acts as the centre of the elevation raster.
+- Fixed minor issue in main method with methods being called in program before the object creation & added the correct number of parameters to `OrientationChecker`'s `orientation_type(p, q, r)` method.
+- Completed `convex.hull.py` to successfully wrap points read from `input.csv`. 
+    - Numerous debugs were executed including corrections in instantiations of `UserInterface` and `orientation_result`.
+    - Added feature to utilise getter methods for x and y points of `WritePointstoCSV`, and `LeftMostPoint` in `convex.hull.py`.
+
+### Goals for Next Week
+  
+- Find and plot the highest point within the 5km raster buffer from the user location point
+- Clean program's styling to adhere to PEP8.
+- Add more informative docstring descriptions of methods
+- Create `Geometry` class to act as parent class to vector classes (`Point` and any potential future classes)
+  - Create a legend to display the plot's name and symbol.
+- Complete Task 6.
+- Begin Task 7 by attempting to allocate certain tasks among group members equally.
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+9d94d8cccc4ff9c381af7ca611af9a7dba063920 - Feature: utilised user input to store it in MapVisualiser object and load it onto map.
+
+6f625bd11edf760eeb45ebd2e488007e7f3b2224 - Fix: added function to plot a 20km x 20km map with the user point in the centre.
+
+6346922a6e4c5d10eb74ec20d3df280941a9fff5 - feature TODO: converted the raster data to open up in a 5x5 km window (currently not a circular buffer; to work on).
+
+f3091083de279b4580728962bd40fb85ba505531 - Feature: Updated the raster to now be shown as a circle radius around point. Used Matplotlib.patches Circle to plot the radius circle and clip the raster to the circle.
+
+04992f839ac512bd0c19ac7b6ebd0d2c90b03c0a (main branch) - Fix: corrected merge mistakes. added correct parameters to orientationChecker. re-ordered code in main.py so that it runs in correct order (initialising classes before calling class methods).
+
+#### 24169591---azra Branch
+
+0ae2a4a17ff5f7e9237b2fbe16913d76cd5de1ec : feature : added input_triplet_points function for UserInterface class to ease users for triplet points input in the main branch (if agreed collectively).
+
+151f81f9a7d6819012bebc39ed20eabbdd0dab73 : feature : re-added input_triplet_points function for OrientationChecker class and main.py.
+
+7cbe06231d23d5af14f6103ffb82f21312f251c7 : fix: corrected in instantiating UserInterface.
+
+53bb6b9440c905c5ce7ad341343a54f2ca5260f1 : fix: corrected in instantiating orientation_result.
+
+c2718a0ab1cfd7a07aeef0da1366ec8df200de8e : feature : used getter methods for x and y points for convex_hull.py.
+
+9a509960419edf0797d24a3ac4127bdf38b287c9 : fix: added getter methods for x and y points in annotation of plot function.
+
+492c86fc8157231de9b02fe361d34746d95c1067 : refactor : passed the initialiser for ease of convex_hull.py usage.
+
+0d8b1a9ac4d0bae46b61f4a6e6c24b61bfd46acc : feat: output points of convex hull based from convex_hull.py.
+
+## Week 7
+
+### Tasks Accomplished This Week
+
+- Added `Geometry` class to act as parent class for all vector classes (current like `Point` and any future classes)
+  - Added `label` attibutes to be used within all vector classes, to create labels for each object for legend description
+- Added new functionality to use object label attribute as the plot's label, which is then handled and displayed in the map's legend
+- Add comments to convex_hull_24165725 and merge it into main branch. This code can solve the problem of multiple points on a tilted line
+- The pandas package was successfully used to read roadnodes data in json file
+
+### Goals for Next Week
+
+- Begin working on task 7 code.
+- Finish task 6 code to calculate and display highest point within a 5km radius of user location
+- Begin thinking about additional "creative" features for more marks
+  - Idea: create an algorithm to identify if a point is within Isle of Wight land.
+    - Use IoW shapefile polygon to plot on map (transparent to not show and create noise)
+    - Create a ray-casting algorithm to be used for each point, only plotting if it is within the island
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+8e74744b57bb631c132ab898a2ce2c8161af7bec - Feature: Created Geometry parent class and gave Point inheritance. Geometry used to give label names to all future vector objects.
+
+f1b96876b66975f0fb7f54d32408aefb24fd2902 - Feature: added user location label to user location Point object.
+
+14dadb9730db914448964b74025e7a09229f327c - Feature: added user location label to plot using Point object methods. Added legend to plot.
+
+#### 24165725 Branch
+
+06625f582461429bd1ba2e8ddeae9779a7b4af3b - Feature: adding read_road_nodes function to nearest_itn.py 
+
+#### 24169591---azra Branch
+
+7b6bc7ad5817690fdf014e6df5b2c88a49a18b41: refactor: removed brackets for output x and y coordinates in output.csv.
+
+2b5266057484271bf3db99f100d1b74544f5b762: feat: added pseudocode in nearest_transport_network.py in personal branch to begin Task 7.
+
+## Week 8
+
+### Tasks Accomplished This Week
+
+- Began on finding other available routes for creativity marks in `multiple_route_display.py`:
+  - Read solent_itn.json file to retrieve all the nodes as taught in lecture on reading files
+  - Create graph representation of the nodes using scripts as taught in lecture
+    - The start node is found via the user's location followed by finding the nearest node from the user's location
+  - Attempted to visualise up to 3 routes to be used as an overlay to the basemap of the Isle of Wight:
+    - This is done by visualising the different edges in 3 different colours (i.e blue, green and orange)
+    - The purpose of this algorithm is to display to the user on the other options available for evacuation
+    - The initial plan for this algorithm is to create a Multi-Criteria Decision Analysis (MCDA) of the routes but    
+    because of the current obstacle of the large graph representation, this has turned into a multiple route display algorithm. This will be discussed with the other group members on the desired outcome of the algorithm. 
+- Created file to add ray casting algorithm, taking a user input location to check if it is within the polygon by checking the intersect count of the ray with the polygon.
+- Integrated the ray casting algorithm functions into the main project classes to work in the project.
+- Fixed a couple bugs blocking the program from running in main branch
+  - Fixed program styling to be in PEP8 style.
+
+### Goals for Next Week
+
+- Complete `multiple_route_display.py` to be implemented `with main.py`
+- Implement other supporting ideas for creativity marks:
+    - Any of the convex hull algorithm to be implemented with other programmes.
+- Add the highest point algorithm to work with the rest of the program to show on the map.
+
+### Relevant Commits
+
+#### 24169591---azra Branch
+
+9d813d21aa16e7c9372055000815c7d2183f26a1: feat: MCDA of all route paths (program is incomplete and deleted nearest_transport_network.py is deleted as the task is completed by another group member already given that the deleted file is only in pseudocode format).
+
+e0aab4110ecb1f899da4515212bfdad7665d3888: feat: MCDA of all routes (finding all routes via solent_itn.json file and attempt to visualise all routes for user).
+
+b79fb222355e10610a2e71c13e41edcdb682a42f: feat: renamed to multiple_route_display.py to display up to 3 routes for user and update on Week 8 Individual diary.
+
+#### 24130402 Branch
+
+- e187bc72cf9b3dc8fd6a78cec2072d025d5c1dd3 - Test feature: testing visual implementation of a ray casting algorithm.
+- d47e3c171bf906963a7061e9edb42638ef12ec64 - Feature TODO: Added ray tracing algorithm early concept. Handles multi polygon vectors. Currently does not pass the outside use case.
+- 679925452ce3e3c8afd00ef24266a8d5b5d35cf1 - Feature test: working ray casting algorithm to cast ray to right side. Using print statements to test the count of intersects & what approx coordinates the intersect occurs.
+- e89e87d5aff27e648496b75410d46fa09ca2b5c7 - Feature: removed extensive print statements, kept important ones. Added user location entry for testing any coordinates.
+- 2419e51129a538bf101916e7c422a344b2721012 - Feature: created ray casting algorithm to only show the user point and draw the ray on plot.
+- fbc31a9778b3e65a1216ca6bd5afc510b59e967f - Feature: added ray casting algorithm functionalities into the main project program.
+- ec7dd3cdec5e5ff3bd0ff793d95ed91884e0953e - Merge branch '24130402': Added Ray casting Algorithm; separate test file for confirmation and the working code implemented into main project.
+- 96cded71f82102fb5fa7f3be9ef6975b01aa9cb5 - Fix: Changed file variables to work for all users - common file pathing. Cleaned code to adhere to PEP8 Style.
+- 8a331617bb9a23f2daed22396d38d2d235cae845 - Styling Fix: Updated various project files to adhere to PEP8 Style character limit for each line. TODO: complete good docstring practice for all methods & standardise syntax use throughout the program.
+
+## Week 9
+
+### Tasks Accomplished This Week
+
+- Completed nearest ITN identification based on user point using road link and node shapefiles
+- Converted said ITN features into functions to allow for integration into main project for future
+- Completed a portion of the creativity marks (multiple_route_display.py) to show users 3 possible routes including the shortest route.
+  - This included the graph representation of the road link and node and finding the shortest route as crucial elements in running the programme.
+
+### Goals for Next Week
+
+- Continue working on creative features for friday
+- Create presentation for Friday
+- Work on task 7 to integrate functionality into the program
+
+### Relevant Commits
+
+#### 24130402 Branch
+
+- 4b277f1d4a0916f2174f14d200527a46d77cbc7c - New Feature: experimenting with node and link shapefiles from road to begin ITN analysis.
+- 13a119cde7a0f369ebd2cae1961eee4215004c12 - Feature progress: Managed to place all road nodes into rtree index and find a nearest point object. TODO: extract data about node to identify which one it is.
+- 7b5352c34631dd093a1a6518a6444e322a3ac1ca - Feature: extracted information about nearest to point and plotted it on the map.
+- 20a99b60d67a643d39403b06cd74572e329151f7 - Feature: plotted a fake test highest point coordinate and find its highest node to start working on Dijkstras shortest pathing.
+- 603a9c97f550a7d466b9519871cfd126e6c758a7 - Feature: converted repeating code to work in function to create resuable functions. Preparing to integrate work into main program.
+
+#### 24169591---azra Branch
+
+d03647a638fc376302a0e6cf71f31f1a17006c3b: feat: calculate_weight, update_weights functions to fit with Naismith's Rule to get the shortest route (to debug this)
+
+ab3955535cf7c32cb67f14a8d16400c81a2ee3af: fix: ensured that JSON file is correcly read and typo on setting title for map
+
+12d8c9ef50c3f060280038172b2fbfa72b03d02d: update: removed elevation file as parameter in finding and visualing all possible routes in main function for testing
+
+c3f38c08b8c1ec0e63f113c31bba2e4f603edb50: fix: replaced json_file to file to read road_data
+
+d7750a5cb7301e3cb2f43b642924f628b6fda576: fix: added instantiate '()' in create graph function
+
+39433899a1bc4161e5966ada47165862a646fcbe: fix: read x and y coordinates using geom via geopandas in finding_nearest_node function

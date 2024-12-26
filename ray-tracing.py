@@ -115,27 +115,33 @@ def main():
 
     print(all_polygons)
 
-    user_ray = polygon_handling(user_location.get_x(), user_location.get_y(), all_polygons)
+    user_ray = polygon_handling(user_location.get_x(), user_location.get_y(), 
+                                all_polygons)
     
     # # Run ray casting algorithm on all test cases
-    # inside_ray1 = polygon_handling(inside_x_1, inside_y_1, all_polygons)
+    # inside_ray1 = polygon_handling(inside_x_1, inside_y_1, 
+    #                                all_polygons)
     # print("---")
-    # outside_ray1 = polygon_handling(outside_x_1, outside_y_1, all_polygons)
+    # outside_ray1 = polygon_handling(outside_x_1, outside_y_1, 
+    #                                 all_polygons)
     # print("---")
-    # inside_ray2 = polygon_handling(inside_x_2, inside_y_2, all_polygons)
+    # inside_ray2 = polygon_handling(inside_x_2, inside_y_2, 
+    #                                all_polygons)
     # print("---")
-    # outside_ray2 = polygon_handling(outside_x_2, outside_y_2, all_polygons)
+    # outside_ray2 = polygon_handling(outside_x_2, outside_y_2, 
+    #                                 all_polygons)
     # print("---")
 
     # print(f"Inside test 1: ({inside_x_1}, {inside_y_1}) is {inside_ray1}")
 
-    # print(f"Outside test 1: ({outside_x_1}, {outside_y_1}) is {outside_ray1}")
+    # print(f"Outside test 1:({outside_x_1}, {outside_y_1}) is {outside_ray1}")
 
     # print(f"Inside test 1: ({inside_x_2}, {inside_y_2}) is {inside_ray2}")
 
-    # print(f"Outside test 1: ({outside_x_2}, {outside_y_2}) is {outside_ray2}")
+    # print(f"Outside test 1:({outside_x_2}, {outside_y_2}) is {outside_ray2}")
 
-    print(f"USER test: ({user_location.get_x()}, {user_location.get_y()}) is {user_ray}")
+    print(f"USER test: ({user_location.get_x()}, {user_location.get_y()}) \
+          is {user_ray}")
 
     fig, ax = plt.subplots(figsize=(10, 10))
 
@@ -148,7 +154,8 @@ def main():
     #     ax.plot([point.get_x(), BOUNDARY_MAX[0]], 
     #             [point.get_y(), point.get_y()], color='red', linewidth=1)
 
-    ax.plot(user_location.get_x(), user_location.get_y(), 'bo', label=user_location.get_label())
+    ax.plot(user_location.get_x(), user_location.get_y(), 
+            'bo', label=user_location.get_label())
     ax.plot([user_location.get_x(), BOUNDARY_MAX[0]+3000], 
                 [user_location.get_y(), user_location.get_y()], 
                 color='red', linewidth=0.5, label="ray")

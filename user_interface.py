@@ -1,6 +1,4 @@
-# Imports
 from point import Point
-
 
 class UserInterface:
     """Handles user inputs and system outputs"""
@@ -22,7 +20,33 @@ class UserInterface:
         # Take Easting & Northing inputs
         easting = float(input("Enter Easting Coordinate: "))
         northing = float(input("Enter Northing Coordinate: "))
-        return Point("User Location", easting, northing) # Return Point object created
+        # Return Point object created
+        return Point("User Location", easting, northing)
+    
+    def input_triplet_points(self):
+        """
+        User to enter three points (p, q, r) as x, y coordinates.
+        Returns the points as Point objects.
+        """
+        print("Enter the coordinates for point p (x, y):")
+        p_x = float(input("Enter the x-coordinate of point p: "))
+        p_y = float(input("Enter the y-coordinate of point p: "))
+        
+        print("Enter the coordinates for point q (x, y):")
+        q_x = float(input("Enter the x-coordinate of point q: "))
+        q_y = float(input("Enter the y-coordinate of point q: "))
+        
+        print("Enter the coordinates for point r (x, y):")
+        r_x = float(input("Enter the x-coordinate of point r: "))
+        r_y = float(input("Enter the y-coordinate of point r: "))
+        
+        # Create Point instances for each of the three points
+        p = Point(p_x, p_y)
+        q = Point(q_x, q_y)
+        r = Point(r_x, r_y)
+
+        # Return the three Point instances
+        return p, q, r
 
     def boundary_check_display(self, point, is_inside_boundary):
         """
