@@ -2,6 +2,7 @@ from point import Point
 from user_interface import UserInterface
 from orientation_checker import OrientationChecker
 from map_visualiser import MapVisualiser
+from route_planner import RoutePlanner
 
 
 def main():
@@ -34,6 +35,8 @@ def main():
     map_file = "Material/background/raster-50k_2724246.tif"
     elevation_file = "Material/elevation/SZ.asc"
     shapefile_iow = "./Material/shape/isle_of_wight.shp"
+    node_shapefile = "./Material/roads/nodes.shp"
+    road_shapefile = "./Material/roads/links.shp"
 
     # Boundary box coordinates
     BOUNDARY_MIN = (430000, 80000)  # Lower left box boundary check
@@ -43,6 +46,8 @@ def main():
     program_ui = UserInterface()
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
+    route_planner = RoutePlanner(node_shapefile, road_shapefile, 
+                                 elevation_file)
 
     # Store user location
     user_location = program_ui.input_location()
@@ -90,7 +95,8 @@ def main():
         else:
             print("No valid elevation data found within the specified radius.")
 
-        highest_point = Point('highest_point', highest_coords[0], highest_coords[1])
+        highest_point = Point('highest_point', highest_coords[0], 
+                              highest_coords[1])
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(highest_point)
 
@@ -105,9 +111,17 @@ def main():
         else:
             print("No valid elevation data found within the specified radius.")
 
-        second_highest_point = Point('second_highest_point', second_highest_coords[0], second_highest_coords[1])
+        second_highest_point = Point('second_highest_point', 
+                                     second_highest_coords[0], 
+                                     second_highest_coords[1])
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(second_highest_point)
+
+        # ITN node identification
+        start_node = route_planner.nearest_node_to_point(user_location)
+        print("start node", start_node)
+        end_node = route_planner.nearest_node_to_point(highest_point)
+        print("end node", end_node)
 
         # Visualize maps
         map_boundaries = map_visualiser.set_map_boundary(user_location)
