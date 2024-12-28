@@ -120,8 +120,14 @@ def main():
         # ITN node identification
         start_node = route_planner.nearest_node_to_point(user_location)
         print("start node", start_node)
+        start_node_point = Point('start node', start_node[0], 
+                              start_node[1])
+        map_visualiser.add_point_to_list(start_node_point)
         end_node = route_planner.nearest_node_to_point(highest_point)
         print("end node", end_node)
+        end_node_point = Point('end node', end_node[0], 
+                              end_node[1])
+        map_visualiser.add_point_to_list(end_node_point)
 
         # Visualize maps
         map_boundaries = map_visualiser.set_map_boundary(user_location)
