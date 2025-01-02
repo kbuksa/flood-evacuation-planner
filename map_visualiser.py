@@ -5,7 +5,8 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 from shapely.geometry import Point as shp_point
 from shapely.geometry import mapping
-from matplotlib.patches import Circle
+from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
+from matplotlib.patches import Circle, Rectangle
 import numpy as np
 from point import Point
 
@@ -310,6 +311,37 @@ class MapVisualiser:
             arrowprops=dict(facecolor='black', width=5, headwidth=11),
             ha='center', va='center', fontsize=12,
             xycoords=ax.transAxes)
+        
+        # scale_length_km = 10  # 5km scale bar (adjust as necessary)
+        # scale_length_pixels = 0.15  # Length in pixels on plot
+
+        # # Calculate the pixel-to-km ratio
+        # x_scale_ratio = (max_x - min_x) / scale_length_km
+        # scale_bar_pixels = scale_length_km * x_scale_ratio
+
+        # # Choose the position of the scale bar:
+        # # Bottom-left corner: (0.05, 0.05)
+        # # Bottom-right corner: (0.95, 0.05)
+        # scale_bar_position = (0.95, 0.05)
+
+        # # Create the scale bar
+        # ax.add_patch(Rectangle(scale_bar_position, 
+        #                        scale_bar_pixels / max_x, 0.01, 
+        #                        transform=ax.transAxes, color='black'))
+
+        # # Add scale label
+        # ax.text(scale_bar_position[0] + 0.02, scale_bar_position[1] + 0.01, 
+        #         f'{scale_length_km} km', transform=ax.transAxes,
+        #         fontsize=12, color='black', ha='left')
+
+        scalebar = AnchoredSizeBar(ax.transData,
+                           2000, '10 km', 'lower right', 
+                           pad=0.8,
+                           color='black',
+                           frameon=True,
+                           size_vertical=15)
+
+        ax.add_artist(scalebar)
 
         # Show the plot
         plt.legend()
