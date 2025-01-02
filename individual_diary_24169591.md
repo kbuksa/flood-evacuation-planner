@@ -373,3 +373,15 @@ ba0a5920e4014d986e4db84722c2aa60a455ebe2: feat: added random positive weights to
 ef61445a59ce1cac0eca371f165fd38faa6ac6d4: style: added docstring for user clarity in code usage
 
 1a21ceab25a5b55b4f79b50e30e453c08d7c4442: style: renamed output file with student number for clarity in the main branch
+
+## Week Before Assignment Deadline (Term Break)
+
+### Tasks Accomplished
+
+- Created a separate class for Task 7 in `nearest_node.py` 
+  - Explain on logic on design
+- Implement to main programme
+
+
+### Relevant Commits
+
