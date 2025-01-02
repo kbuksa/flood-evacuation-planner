@@ -95,11 +95,12 @@ class RoutePlanner:
     def get_elevation_at_point(self, coords):
         """Get the elevation of the given coordinates."""
         # ChatGPT used to invert the transformation matrix
-        # Convert geographic coordinates to row, col using the affine transformation
+        # Convert coordinates to row, col to search in elevation array
         row, col = int(coords[1]), int(coords[0])
 
         # Check if the coordinates are within bounds of the raster
-        if row < 0 or row >= self.elevation_data.shape[0] or col < 0 or col >= self.elevation_data.shape[1]:
+        if row < 0 or row >= self.elevation_data.shape[0] or \
+            col < 0 or col >= self.elevation_data.shape[1]:
             # Node is out of bounds, assign a default elevation of 0
             return 0
 
