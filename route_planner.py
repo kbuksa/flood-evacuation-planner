@@ -2,6 +2,7 @@ import geopandas as gpd
 from rtree import index
 import networkx as nx
 import json
+import rasterio
 import numpy as np
 
 class RoutePlanner:
@@ -10,27 +11,20 @@ class RoutePlanner:
     """
 
     def __init__(self, node_file, elevation_map, json_file):
-        self.node_data = gpd.read_file(node_file)
-        self.elevation = elevation_map
-
         # Load json ITN data for road links
         with open(json_file, "r") as file:
             road_data = json.load(file)
-            self.road_links = road_data["roadlinks"]
-    
-    def load_elevation_data(self, elevation_file):
-        '''
-        Elevation asc file is loaded as taught in lecture.
+        self.road_links = road_data["roadlinks"]
 
-        Method is taken from multiple_routes_display.py.
-        '''
-        elevation_data = []
-        with open(elevation_file, "r") as file:
-            for _ in range(6): # Skip the first 6 lines of metadata
-                file.readline()
-            for line in file:
-                elevation_data.append([float(x) for x in line.split()])
-        return np.array(elevation_data)
+        # Handle the elevation map to load it once & store it
+        self.elevation = elevation_map
+        with rasterio.open(self.elevation) as elev:
+            self.elevation_data = elev.read(1)
+            self.elev_transform = elev.transform
+
+        # Store the graph & node data
+        self.graph = self.create_graph()
+        self.node_data = gpd.read_file(node_file)
 
 
     def node_index_insertion(self):
@@ -71,6 +65,7 @@ class RoutePlanner:
         
         Uses Naismith's rule for weight values.
         Method is used from the multiple_routes_display.py file.
+        Method
         """
         G = nx.Graph()
 
@@ -78,18 +73,47 @@ class RoutePlanner:
         for link_id, link_attrs in self.road_links.items():
             start = link_attrs["start"]
             end = link_attrs["end"]
-            weight = link_attrs["length"]
-            coords = link_attrs["coords"]
+            length = link_attrs["length"]
+            # ChatGPT used for debugging in tuple conversion
+            coords = tuple(link_attrs["coords"])
 
             if start not in G.nodes:
                     G.add_node(start, coords=tuple(coords[0]))
             if end not in G.nodes:
                     G.add_node(end, coords=tuple(coords[-1]))
         
-            G.add_edge(start, end, fid=link_id, weight=weight)
+            G.add_edge(start, end, fid=link_id, length=length)
 
         return G
 
+    def calculate_weight(self, edge, speed_kmh=5):
+        '''
+        Calculate weight of edges using Naismith's rule.
+        '''
+        speed_mps = speed_kmh * 1000/3600
+        # Converted speed from km/h to mps for ease of formulation
+        # Used ChatGPT for assistance on code design of Naismith's Rule
 
+        start_node, end_node = edge
+        start_elevation = self.graph.nodes[start_node].get('elevation', 0)
+        end_elevation = self.graph.nodes[end_node].get('elevation', 0)
+        print("elev: ", start_elevation, end_elevation)
 
+        length = self.graph.edges[start_node, end_node].get('length', 0)
 
+        ascent = max(0, end_elevation - start_elevation)
+        # Accepts only positive elevation change
+
+        time = (length/speed_mps) + (ascent/10) * 60
+        return time
+    
+    def update_weights(self):
+        for edge in self.graph.edges:
+            weight = self.calculate_weight(edge)
+            self.graph.edges[edge]['weight'] = weight
+    
+    def get_route(self, start_node, end_node):
+        self.update_weights()
+        route = nx.shortest_path(self.graph, source = start_node, 
+                                 target = end_node, weight = 'weight')
+        return route

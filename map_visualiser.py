@@ -144,9 +144,13 @@ class MapVisualiser:
         """Add Point to points list"""
         self.__point_list.append(point)
 
-    def set_route(self, route):
-        """Set route attribute to Polyline"""
-        self.__route_line = route
+    def set_route(self, route, graph):
+        """Add route to connect the user and highest points"""
+        route_coords = []
+        for node in route:
+            coords = graph.nodes[node]['coords']
+            route_coords.append(coords)
+        self.__route_line = route_coords
 
     def set_map_boundary(self, user_location):
         """
@@ -269,12 +273,9 @@ class MapVisualiser:
         # Load map's layers
         base_map, base_map_bounds = self.load_base_map()
         elevation_layer, elevation_bounds = self.load_elevation_raster()
-        # # if not self.__all_polygons:
-        # #     shape_data = self.load_shapefile()
-        # else:
         shape_data = self.__loaded_shapefile
 
-        # Plot setup to plot maps and vectors together on one point
+        # Plot setup 
         fig, ax = plt.subplots(figsize=(10, 10))
 
         # Display the base map
@@ -301,6 +302,12 @@ class MapVisualiser:
         # Overlay the shapefile
         shape_data.plot(ax=ax, edgecolor="blue",
                         facecolor="none", linewidth=1)
+        
+        # Plot route if it exists
+        if self.__route_line:
+            route_coords = np.array(self.__route_line)
+            ax.plot(route_coords[:, 0], route_coords[:, 1], 
+                    color='blue', label='Shortest Route')
 
         # Plot all markers in self.__point_list as red points
         colors = plt.cm.viridis(np.linspace(0, 1, len(self.__point_list)))
