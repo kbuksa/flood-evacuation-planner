@@ -16,16 +16,22 @@ class RoutePlanner:
             road_data = json.load(file)
         self.road_links = road_data["roadlinks"]
 
-        # Handle the elevation map to load it once & store it
-        self.elevation = elevation_map
-        with rasterio.open(self.elevation) as elev:
-            self.elevation_data = elev.read(1)
-            self.elev_transform = elev.transform
-
-        # Store the graph & node data
+        # Store the graph, elevation & node data
+        self.elevation_data = self.load_elevation_data(elevation_map)
         self.graph = self.create_graph()
         self.node_data = gpd.read_file(node_file)
-
+    
+    def load_elevation_data(self, elevation_file):
+        '''
+        Elevation asc file is loaded as taught in lecture
+        '''
+        elevation_data = []
+        with open(elevation_file, "r") as file:
+            for _ in range(6): # Skip the first 6 lines of metadata
+                file.readline()
+            for line in file:
+                elevation_data.append([float(x) for x in line.split()]) 
+        return np.array(elevation_data)
 
     def node_index_insertion(self):
         """Create an R-tree spatial index for node searching"""
@@ -85,26 +91,48 @@ class RoutePlanner:
             G.add_edge(start, end, fid=link_id, length=length)
 
         return G
+    
+    def get_elevation_at_point(self, coords):
+        """Get the elevation of the given coordinates."""
+        # ChatGPT used to invert the transformation matrix
+        # Convert geographic coordinates to row, col using the affine transformation
+        row, col = int(coords[1]), int(coords[0])
 
+        # Check if the coordinates are within bounds of the raster
+        if row < 0 or row >= self.elevation_data.shape[0] or col < 0 or col >= self.elevation_data.shape[1]:
+            # Node is out of bounds, assign a default elevation of 0
+            return 0
+
+        elevation = self.elevation_data[row, col]
+
+        return float(elevation)
+    
     def calculate_weight(self, edge, speed_kmh=5):
-        '''
+        """
         Calculate weight of edges using Naismith's rule.
-        '''
+        """
         speed_mps = speed_kmh * 1000/3600
         # Converted speed from km/h to mps for ease of formulation
         # Used ChatGPT for assistance on code design of Naismith's Rule
 
         start_node, end_node = edge
-        start_elevation = self.graph.nodes[start_node].get('elevation', 0)
-        end_elevation = self.graph.nodes[end_node].get('elevation', 0)
-        print("elev: ", start_elevation, end_elevation)
 
-        length = self.graph.edges[start_node, end_node].get('length', 0)
+        # Get the elevation of the start and end coordinates of edge
+        start_coords = self.graph.nodes[start_node]['coords']
+        end_coords = self.graph.nodes[end_node]['coords']
+        start_elevation = self.get_elevation_at_point(start_coords)
+        end_elevation = self.get_elevation_at_point(end_coords)
+        # print("elev: ", start_elevation, end_elevation)
 
-        ascent = max(0, end_elevation - start_elevation)
+        # Get length of edge
+        length = self.graph.edges[start_node, end_node]['length']
+
         # Accepts only positive elevation change
+        ascent = max(0, end_elevation - start_elevation)
 
+        #Calculate the time using Naismith's Rule
         time = (length/speed_mps) + (ascent/10) * 60
+
         return time
     
     def update_weights(self):
