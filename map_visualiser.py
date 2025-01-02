@@ -306,9 +306,10 @@ class MapVisualiser:
         colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
 
         # Adding north arrow
-        ax.annotate('N', xy=(0.05, 0.9), xycoords=ax.transAxes,
-                fontsize=12, ha='center', va='center', color='black',
-                arrowprops=dict(facecolor='black', width=2, headwidth=6))
+        ax.annotate('N', xy=(0.05, 0.95), xytext=(0.05, 0.9-0.05),
+            arrowprops=dict(facecolor='black', width=5, headwidth=11),
+            ha='center', va='center', fontsize=12,
+            xycoords=ax.transAxes)
 
         # Show the plot
         plt.legend()
