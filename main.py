@@ -36,7 +36,7 @@ def main():
     elevation_file = "Material/elevation/SZ.asc"
     shapefile_iow = "./Material/shape/isle_of_wight.shp"
     node_shapefile = "./Material/roads/nodes.shp"
-    road_shapefile = "./Material/roads/links.shp"
+    json_file = "Material/itn/solent_itn.json"
 
     # Boundary box coordinates
     BOUNDARY_MIN = (430000, 80000)  # Lower left box boundary check
@@ -46,8 +46,7 @@ def main():
     program_ui = UserInterface()
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
-    route_planner = RoutePlanner(node_shapefile, road_shapefile, 
-                                 elevation_file)
+    route_planner = RoutePlanner(node_shapefile, elevation_file, json_file)
 
     # Store user location
     user_location = program_ui.input_location()
@@ -118,13 +117,13 @@ def main():
         map_visualiser.add_point_to_list(second_highest_point)
 
         # ITN node identification
-        start_node = route_planner.nearest_node_to_point(user_location)
-        print("start node", start_node)
+        start_node_fid, start_node = route_planner.nearest_node_to_point(user_location)
+        print("start node", start_node_fid, ": ", start_node)
         start_node_point = Point('start node', start_node[0], 
                               start_node[1])
         map_visualiser.add_point_to_list(start_node_point)
-        end_node = route_planner.nearest_node_to_point(highest_point)
-        print("end node", end_node)
+        start_node_fid, end_node = route_planner.nearest_node_to_point(highest_point)
+        print("end node", start_node_fid, ": ", end_node)
         end_node_point = Point('end node', end_node[0], 
                               end_node[1])
         map_visualiser.add_point_to_list(end_node_point)
