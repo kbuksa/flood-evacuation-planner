@@ -23,7 +23,14 @@ def main():
     a plot, overlaying one another correctly
 
     Task 6: Loads elevation raster to be in a 5km buffer around point,
-    Identifies the highest point within that buffer.
+    identifies the highest point within that buffer.
+
+    Task 7: Loads road node data and indexes using R-tree, then finds
+    nearest ITN nodes from user point and highest point
+
+    Task 8: Loads ITN json file and creates a NetworkX graph tree.
+    Graph tree used to conduct shortest path algorithm from
+    user point to highest point nodes.
 
     Extras:
 
@@ -84,12 +91,12 @@ def main():
         map_visualiser.add_point_to_list(user_location)
 
         # Find the highest point within a specified radius
-        highest_elevation, highest_coords = map_visualiser.find_highest_point_within_radius()
+        highest_elev, highest_coords = map_visualiser.highest_point_in_radius()
         # elevation_data, highest_elevation, highest_coords = \
         #     highest_point_finder.find_highest_point_within_radius(
         #     user_location, radius_km=5)
-        if highest_elevation:
-            print(f"Highest elevation within 5km: {highest_elevation} meters")
+        if highest_elev:
+            print(f"Highest elevation within 5km: {highest_elev} meters")
             print(f"Coordinates of highest point: {highest_coords}")
         else:
             print("No valid elevation data found within the specified radius.")
@@ -101,40 +108,43 @@ def main():
 
         # Find the 95% highest point within a specified radius
         # the procedure is similar to that of finding the highest point
-        second_highest_elevation, second_highest_coords = \
-            map_visualiser.find_ninety_five_percent_highest_point_within_radius()
+        alt_highest_elev, alt_highest_coords = \
+            map_visualiser.alternative_highest_point_in_radius()
 
-        if second_highest_elevation:
-            print(f"95% Highest elevation within 5km: {second_highest_elevation} meters")
-            print(f"Coordinates of 95% highest point: {second_highest_coords}")
+        if alt_highest_elev:
+            print(f"95% Highest elevation within 5km: {alt_highest_elev}m")
+            print(f"Coordinates of 95% highest point: {alt_highest_coords}")
         else:
             print("No valid elevation data found within the specified radius.")
 
         second_highest_point = Point('second_highest_point', 
-                                     second_highest_coords[0], 
-                                     second_highest_coords[1])
+                                     alt_highest_coords[0], 
+                                     alt_highest_coords[1])
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(second_highest_point)
 
         # ITN node identification
-        start_node_fid, start_node = route_planner.nearest_node_to_point(user_location)
-        print("start node", start_node_fid, ": ", start_node)
+        start_node_fid, start_node = \
+            route_planner.nearest_node_to_point(user_location)
+        end_node_fid, end_node = \
+            route_planner.nearest_node_to_point(highest_point)
+
+        # Adding node points to list for plotting
         start_node_point = Point('start node', start_node[0], 
                               start_node[1])
         map_visualiser.add_point_to_list(start_node_point)
-        end_node_fid, end_node = route_planner.nearest_node_to_point(highest_point)
-        print("end node", end_node_fid, ": ", end_node)
         end_node_point = Point('end node', end_node[0], 
                               end_node[1])
         map_visualiser.add_point_to_list(end_node_point)
 
+        # Find shortest path from user node to highest point node
         route_result = route_planner.get_route(start_node_fid, end_node_fid)
 
         if route_result:
             # Add route to map
             map_visualiser.set_route(route_result, route_planner.graph)
 
-        # Visualize maps
+        # Visualise map
         map_boundaries = map_visualiser.set_map_boundary(user_location)
         map_visualiser.display_map(map_boundaries)
 

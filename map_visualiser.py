@@ -1,7 +1,10 @@
 import rasterio
 import rasterio.windows
+from rasterio.mask import mask
 import geopandas as gpd
 import matplotlib.pyplot as plt
+from shapely.geometry import Point as shp_point
+from shapely.geometry import mapping
 from matplotlib.patches import Circle
 import numpy as np
 from point import Point
@@ -169,94 +172,76 @@ class MapVisualiser:
 
         return min_x, max_x, min_y, max_y
 
-        """
-        Class for identifying the highest point within a specified radius
-        from a user's location based on elevation data.
-        """
 
-    def find_highest_point_within_radius(self):
+    def highest_point_in_radius(self):
         """
-        Identifies the highest point within a 5 km radius of the user's location.
+        Identifies the highest point within a 5 km radius of user's location.
         This will use the elevation data and calculate the highest point within the buffer.
         """
-
-        # Now call load_elevation_raster with no arguments, since it works with self.__point_list
-        # This method doesn't need the user_location passed directly; it uses the first point in __point_list
-        load_elevation, elevation_bounds = self.load_elevation_raster()
-
-        # If there's no elevation data (e.g., the point list is empty), return None
-        if load_elevation is None:
-            return None, None
-
-        # Find the highest elevation in the buffer
-        highest_elevation = np.ma.max(load_elevation)
-
-        # Get the indices (row, col) of the highest elevation
-        max_row, max_col = np.unravel_index(np.ma.argmax(load_elevation), load_elevation.shape)
-
-        # Convert row and col to Easting/Northing (geographical coordinates)
-        transform_subset = rasterio.transform.from_origin(
-            elevation_bounds[0], elevation_bounds[3],
-            (elevation_bounds[2] - elevation_bounds[0]) / load_elevation.shape[1],
-            (elevation_bounds[3] - elevation_bounds[1]) / load_elevation.shape[0]
-        )
-
-        highest_easting, highest_northing = rasterio.transform.xy(transform_subset, max_row, max_col)
-
-        # Round coordinates for cleaner output
-        highest_easting = round(highest_easting)
-        highest_northing = round(highest_northing)
-        highest_point_coords = (highest_easting, highest_northing)
-        # # Add the highest elevation point to the point list
-        # self.add_point_to_list(highest_point_coords)
-
+        # Create a circular buffer geometry using Shaply
+        user_point = shp_point(self.__point_list[0].get_x(), 
+                               self.__point_list[0].get_y())
+        buffer_radius = user_point.buffer(self.__buffer_radius)
+        
+        with rasterio.open(self.__elevation) as src:
+            # Mask the raster with the circular geometry
+            masked_elev, transform = mask(src, 
+                                                [mapping(buffer_radius)], 
+                                                crop=True)
+            masked_elev = masked_elev[0]
+        
+        # Find the highest point in buffer & get its indices
+        highest_elevation = np.max(masked_elev)
+        row, col = np.unravel_index(np.argmax(masked_elev), 
+                                            masked_elev.shape)
+        
+        # Convert indices to coordinates
+        highest_easting, highest_northing = rasterio.transform.xy \
+            (transform, row, col)
+        highest_point_coords = (round(highest_easting), 
+                                round(highest_northing))
+        
         return highest_elevation, highest_point_coords
 
-    def find_ninety_five_percent_highest_point_within_radius(self):
+    def alternative_highest_point_in_radius(self):
         """
-        Identifies the 95% highest point within a 5 km radius of the user's location as an alternative.
-        This will use the elevation data and calculate the highest point within the buffer.
+        Identifies the 95% highest point within a 5 km radius 
+        of the user's location as an alternative.
+
+        This will use the elevation data and calculate the 
+        highest point within the buffer.
         """
-        load_elevation, elevation_bounds = self.load_elevation_raster()
+        # Create a circular buffer geometry using Shaply
+        user_point = shp_point(self.__point_list[0].get_x(), 
+                               self.__point_list[0].get_y())
+        buffer_radius = user_point.buffer(self.__buffer_radius)
+        
+        with rasterio.open(self.__elevation) as src:
+            # Mask the raster with the circular geometry
+            masked_elev, transform = mask(src, 
+                                                [mapping(buffer_radius)], 
+                                                crop=True)
+            masked_elev = masked_elev[0]
+        
+        # Find the highest point in buffer
+        highest_elevation = np.max(masked_elev)
 
-        # If there's no elevation data (e.g., the point list is empty), return None
-        if load_elevation is None:
-            return None, None
-
-        # Find the highest elevation in the buffer
-        highest_elevation = np.ma.max(load_elevation)
-
-        # 5% lower
+        # 95th percentile height
         target_elevation = highest_elevation * 0.95
-
-        # Mask values above the target elevation
-        masked_elevation = np.ma.masked_greater(load_elevation, target_elevation)
-
-        # If no valid points below the target elevation exist, return None
-        if masked_elevation.count() == 0:
-            return None, None
-
-        # Find the closest elevation below the target
-        closest_elevation = np.ma.max(masked_elevation)
-
-        # Get the indices (row, col) of the closest elevation
-        row, col = np.unravel_index(np.ma.argmax(masked_elevation), load_elevation.shape)
-
-        # Convert row and col to Easting/Northing (geographical coordinates)
-        transform_subset = rasterio.transform.from_origin(
-            elevation_bounds[0], elevation_bounds[3],
-            (elevation_bounds[2] - elevation_bounds[0]) / load_elevation.shape[1],
-            (elevation_bounds[3] - elevation_bounds[1]) / load_elevation.shape[0]
-        )
-
-        easting, northing = rasterio.transform.xy(transform_subset, row, col)
-
-        # Round coordinates for cleaner output
-        easting = round(easting)
-        northing = round(northing)
-        point_coords = (easting, northing)
-
-        return closest_elevation, point_coords
+        
+        # Find the closest alt highest point in buffer & get its indices
+        alt_elev = np.ma.masked_greater(masked_elev, target_elevation)
+        closest_elevation = np.ma.max(masked_elev)
+        row, col = np.unravel_index(np.ma.argmax(alt_elev), 
+                                    masked_elev.shape)
+        
+        # Convert indices to coordinates
+        highest_easting, highest_northing = rasterio.transform.xy \
+            (transform, row, col)
+        highest_point_coords = (round(highest_easting), 
+                                round(highest_northing))
+        
+        return closest_elevation, highest_point_coords
 
     def display_map(self, map_boundary):
         """
@@ -273,7 +258,6 @@ class MapVisualiser:
         # Load map's layers
         base_map, base_map_bounds = self.load_base_map()
         elevation_layer, elevation_bounds = self.load_elevation_raster()
-        shape_data = self.__loaded_shapefile
 
         # Plot setup 
         fig, ax = plt.subplots(figsize=(10, 10))
@@ -298,10 +282,6 @@ class MapVisualiser:
 
         # Clips the elevation plot to only show within set circle (mask)
         elev_plot.set_clip_path(circle)
-
-        # Overlay the shapefile
-        shape_data.plot(ax=ax, edgecolor="blue",
-                        facecolor="none", linewidth=1)
         
         # Plot route if it exists
         if self.__route_line:
@@ -324,6 +304,11 @@ class MapVisualiser:
         colour_bar = plt.colorbar(elev_plot, ax=ax, orientation='vertical',
                                   shrink=0.5, pad=0.05)
         colour_bar.set_label('Elevation (m)', rotation=270, labelpad=15)
+
+        # Adding north arrow
+        ax.annotate('N', xy=(0.05, 0.9), xycoords=ax.transAxes,
+                fontsize=12, ha='center', va='center', color='black',
+                arrowprops=dict(facecolor='black', width=2, headwidth=6))
 
         # Show the plot
         plt.legend()
