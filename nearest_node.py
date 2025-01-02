@@ -7,20 +7,20 @@ import geopandas as gpd
 import rasterio
 
 class NearestNode():
-    def __init__(self, elevation_file, shapefile_path):
+    def __init__(self, elevation_file, road_shapefile):
         self.elevation_file = elevation_file  # Store the elevation file as an instance attribute
-        self.shapefile_path = shapefile_path  # Store the shapefile path
+        self.road_shapefile = road_shapefile  # Store the shapefile path
         self.elevation_data = self.load_elevation_data(elevation_file)
         self.__point_list = []  # Initialize the point list here
         self.elevation_raster = None
         self.elevation_bounds = None
-        self.node_gdf = self.load_node_gdf(shapefile_path)  # Load the nodes GeoDataFrame
+        self.node_gdf = self.load_node_gdf(road_shapefile)  # Load the nodes GeoDataFrame
 
-    def load_node_gdf(self, shapefile_path):
+    def load_node_gdf(self, road_shapefile):
         """
         Load the nodes GeoDataFrame from the shapefile
         """
-        return gpd.read_file(shapefile_path)
+        return gpd.read_file(road_shapefile)
 
     def load_elevation_data(self, elevation_file):
         elevation_data = []
@@ -103,17 +103,17 @@ class NearestNode():
 #Test with main programme
 def main():
     elevation_file = "/Users/azrahusaini/Downloads/Material 2/elevation/SZ.asc"
-    base_map_file = "/Users/azrahusaini/Downloads/Material 2/background/raster-50k_2724246.tif"  # Replace with your base map file path
-    shapefile_path = "/Users/azrahusaini/Downloads/Material 2/roads/nodes.shp"
+    base_map_file = "/Users/azrahusaini/Downloads/Material 2/background/raster-50k_2724246.tif"
+    road_shapefile = "/Users/azrahusaini/Downloads/Material 2/roads/nodes.shp"
     
-    map_visualiser = MapVisualiser(base_map_file, elevation_file, shapefile_path)
+    map_visualiser = MapVisualiser(base_map_file, elevation_file, road_shapefile)
     
     # Define user location and add it to point list
     user_location = Point("user location", 439619, 85800)  # Replace with actual coordinates
     map_visualiser.add_point_to_list(user_location)
     
     # Create NearestNode instance
-    nearest_node = NearestNode(elevation_file, shapefile_path)  # Pass the shapefile path here
+    nearest_node = NearestNode(elevation_file, road_shapefile)  # Pass the shapefile path here
     
     # Add the user location to the nearest node instance's point list
     nearest_node.add_point_to_list(user_location)
