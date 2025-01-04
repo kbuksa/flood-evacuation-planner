@@ -10,22 +10,23 @@ class OrientationChecker:
        
    
    def determine_orientation(self, p, q, r):
-        '''
-        Creating a class to check the triplet orientation.
-        Returns orientation type of p, q, and r:
-        val > 0: counter-clockwise
-        val < 0: clockwise
-        val = 0: colinear
-        ''' 
+        """
+        Determine the orientation of three points.
+
+        The parameters being p,q, and r as the points to determine orientation.
+        Returns 1 if clockwise, 2 if counterclockwise, 0 if colinear.
+        """
         val = ((q.get_y() - p.get_y()) * (r.get_x() - q.get_x()) - 
                (q.get_x() - p.get_x()) * (r.get_y() - q.get_y()))
-        #Allocating determinant method given for orientation
-
         return val
    
    def orientation_type (self, p, q, r):
-        '''Generates the corresponding orientation result.
-        '''
+        """
+        Determine the orientation type of three points: p,q, and r.
+
+        Returns a string indicating the orientation: 'counter-clockwise', 
+        'clockwise', or 'colinear'.
+        """
         val = self.determine_orientation(p, q, r)
         if val > 0:
             return 'counter-clockwise'
