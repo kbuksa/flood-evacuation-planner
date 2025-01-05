@@ -85,13 +85,12 @@ class RoutePlanner:
         """Get the elevation of the given coordinates."""
         # ChatGPT used to invert the transformation matrix
         # Convert coordinates to row, col to search in elevation array
-        row, col = rasterio.transform.rowcol(self.__elevation_transform, coords[0], coords[1])
-
-        # print(f"Transformed coords: {coords} to raster indices: {row}, {col}")
+        row, col = rasterio.transform.rowcol(self.__elevation_transform, 
+                                             coords[0], coords[1])
 
         # Check if the row, col are within raster bounds
-        if (0 <= row < self.__elevation_data.shape[0]) and (0 <= col < self.__elevation_data.shape[1]):
-            # print("elev: ", self.__elevation_data[row, col])
+        if (0 <= row < self.__elevation_data.shape[0]) and \
+            (0 <= col < self.__elevation_data.shape[1]):
             return self.__elevation_data[row, col]
         else:
             return 0  # Default elevation if out of bounds
@@ -103,17 +102,14 @@ class RoutePlanner:
         speed_mps = speed_kmh * 1000/3600
         # Converted speed from km/h to mps for ease of formulation
         # Used ChatGPT for assistance on code design of Naismith's Rule
-
         start_node, end_node = edge
 
         # Get the elevation of the start and end coordinates of edge
         start_coords = self.graph.nodes[start_node]['coords']
         end_coords = self.graph.nodes[end_node]['coords']
-        # print("coords: ", start_coords, end_coords)
         start_elevation = self.get_elevation_at_point(start_coords)
         end_elevation = self.get_elevation_at_point(end_coords)
         
-
         # Get length of edge
         length = self.graph.edges[start_node, end_node]['length']
 
