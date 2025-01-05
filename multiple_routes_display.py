@@ -1,7 +1,6 @@
-# application of Djikstra's algorithm to find best route and alternative routes
-# read from shp files of roads, nodes, elevation and map
-# ensure that it is visualised on map
-# test the function
+# Application of Djikstra's algorithm to find best route and alternative routes
+# To user: Programme should run smoothly once run and location is entered in
+# the main(test) function below.
 
 import json
 import geopandas as gpd

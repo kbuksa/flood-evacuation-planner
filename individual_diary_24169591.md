@@ -373,3 +373,75 @@ ba0a5920e4014d986e4db84722c2aa60a455ebe2: feat: added random positive weights to
 ef61445a59ce1cac0eca371f165fd38faa6ac6d4: style: added docstring for user clarity in code usage
 
 1a21ceab25a5b55b4f79b50e30e453c08d7c4442: style: renamed output file with student number for clarity in the main branch
+
+## Week Before Assignment Deadline (Term Break)
+
+### Tasks Accomplished
+
+- Created a separate class for Task 7 in `nearest_node.py`.
+  - In terms of breaking down the task from `multiple_routes_display.py`, task 7 was broken down to retrieve the 
+  nearest node whereby the logic when designing this code was to load the nodes from the shapefile, then the elevation data is loaded using rasterio.
+  - A key challenge found in designing the code was in handling diverse data formats, such as ASCII elevation files,
+  shapefiles for road nodes, and raster data for visualisation. Furthermore, the programme uses packages that were taught in class, such as numpy for elevation computations and geopandas for shapefile processing, to ease these tasks. An instance of this can be seen in `load_elevation_data.py` function:
+
+  ```python
+  def load_elevation_data(self, elevation_file):
+          """
+          Load elevation data from ASCII file to be returned into a NumPy array.
+          """
+          elevation_data = []
+          with open(elevation_file, "r") as file:
+              for _ in range(6):
+                  file.readline()
+              for line in file:
+                  elevation_data.append([float(x) for x in line.split()])
+          return np.array(elevation_data)
+  ```
+
+  - Then, once the files were successfully loaded, another challenge in `find_nearest_node` function on the implementation of R-tree was overcome by following the steps from class in implementing spatial index and ensuring the alignment between the node coordinates and the spatial index.
+
+  ```python
+  def find_nearest_node(self, point):
+        """
+        Find the nearest road node to a given point using R-tree indexing.
+
+        Returns integer of the ID of the nearest node.
+        """
+        if not hasattr(self, 'spatial_index'):
+            self.spatial_index = index.Index()
+            for idx, row in self.node_gdf.iterrows():
+                geom = row.geometry
+                x, y = geom.x, geom.y
+                self.spatial_index.insert(idx, (x, y, x, y))
+
+        nearest_idx = list(self.spatial_index.nearest((point[0], point[1], point[0], point[1]), 1))[0]
+
+        return self.node_gdf.iloc[nearest_idx]['fid']
+  ``` 
+
+  - It is also important to note that the `find_highest_point_within_radius` function was retrieved from the main branch and
+  was utilised due to time constraint and the potential in the ease of running the main programme smoothly.
+
+  - Furthermore, it is important to note on the utilisation of ChatGPT in debugging specifically in lines:
+    - 37-45 (To assist in handling rasterio package),
+    - 98-104 (To assist in getting the highest elevation and nearest node).
+
+  - Finally, he programme was then tested with the user location defined and prints out the highest elevation, coordinates and the nearest node ID.
+
+- Styling fix for PEP8 styling to ensure that necessary comments were implemented
+  every 4 lines along with important docstrings on:
+  - orientation.py (Orientation - Task 2)
+  - orientation_checker.py (OrientationChecker Class - Task 4)
+  - convex_hull_24169591.py (Convex Hull - Task 4)
+  - nearest_node.py (Find nearest node - Task 7)
+
+
+### Relevant Commits
+
+d27505814f68413b109b70a113d345393a62a805: style: fixed PEP8 style for nearest_node.py
+
+41e77c6185d3aed225ebbc5ffc104ffbded3e118: styling fix: updated convex_hull_24169591.py to adhere to PEP8 style standard
+
+645f3be080c613a979ce565765be24955f8f4824: styling fix: updated orientation_checker.py to adhere to PEP8 style standard
+
+6b6f57d47dfb9d0ff84ba7b732f803bf8678553a: styling fix: updated orientation.py to adhere to PEP8 style standard
