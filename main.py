@@ -65,17 +65,9 @@ def main():
         # Display outcome if coordinates are in/out the boundary
         program_ui.boundary_check_display(user_location, point_check)
 
-        if not point_check:
-            print("Entered location is outside set boundary: Program exiting")
-            quit()
-
         # Display outcome if coordinates are in/out of isle boundaries
         shapefile_check = map_visualiser.is_point_in_shapefile(user_location)
         program_ui.within_shapefile_check(user_location, shapefile_check)
-
-        if not shapefile_check:
-            print("Entered location is not on land: Program exiting")
-            quit()
 
         # Get the triplet points (p, q, r) from user via the UI
         # p, q, r = program_ui.input_triplet_points()
@@ -91,14 +83,15 @@ def main():
 
         # Find the highest point within a specified radius
         highest_elev, highest_coords = map_visualiser.highest_point_in_radius()
-        if highest_elev:
-            print(f"Highest elevation within 5km: {highest_elev} meters")
-            print(f"Coordinates of highest point: {highest_coords}")
-        else:
-            print("No valid elevation data found within the specified radius.")
+        elev_rounded = round(highest_elev)
+
+        # Return highest point information
+        program_ui.elevation_output("Highest", 
+                                    elev_rounded, highest_coords)
 
         highest_point = Point(highest_coords[0], highest_coords[1],
-                              'highest_point', 'darkblue')
+                              f'highest_point: {elev_rounded}m', 
+                              'darkblue')
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(highest_point)
 
@@ -106,16 +99,15 @@ def main():
         # the procedure is similar to that of finding the highest point
         alt_highest_elev, alt_highest_coords = \
             map_visualiser.alternative_highest_point_in_radius()
-
-        if alt_highest_elev:
-            print(f"95% Highest elevation within 5km: {alt_highest_elev}m")
-            print(f"Coordinates of 95% highest point: {alt_highest_coords}")
-        else:
-            print("No valid elevation data found within the specified radius.")
+        alt_elev_rounded = round(alt_highest_elev)
+        # Return alt highest point information
+        program_ui.elevation_output("95% Highest", 
+                                    alt_elev_rounded, alt_highest_coords)
 
         second_highest_point = Point(alt_highest_coords[0], 
                                      alt_highest_coords[1], 
-                                     'second_highest_point', 'gold')
+                                     f'alt highest point: {alt_elev_rounded}m',
+                                     'gold')
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(second_highest_point)
 

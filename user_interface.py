@@ -60,6 +60,8 @@ class UserInterface:
             print(f"The coordinate {point} is WITHIN the box!")
         else:
             print(f"The coordinate {point} is OUTSIDE the box!")
+            print("Entered location is outside set boundary: Program exiting")
+            quit()
     
     def within_shapefile_check(self, point, is_inside_shapefile):
         """
@@ -74,3 +76,12 @@ class UserInterface:
             print(f"The coordinate {point} is WITHIN Isle of Wight!")
         else:
             print(f"The coordinate {point} is OUTSIDE Isle of Wight!")
+            print("Entered location is not on land: Program exiting")
+            quit()
+    
+    def elevation_output(self, elev_type , elevation, coords):
+        if elevation:
+            print(f"{elev_type} elevation within 5km: {elevation}m")
+            print(f"Coordinates of point: {coords}")
+        else:
+            print("No valid elevation data found within 5km radius.")
