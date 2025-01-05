@@ -221,11 +221,11 @@ class MultipleRoutes():
 
 #Test with main program
 def main():
-    road_shapefile = "/Users/azrahusaini/Downloads/Material 2/roads/links.shp"
-    node_shapefile = "/Users/azrahusaini/Downloads/Material 2/roads/nodes.shp"
-    map_shapefile = "/Users/azrahusaini/Downloads/Material 2/shape/isle_of_wight.shp"
-    elevation_file = "/Users/azrahusaini/Downloads/Material 2/elevation/SZ.asc"
-    json_file = "/Users/azrahusaini/Downloads/Material 2/itn/solent_itn.json"
+    road_shapefile = "./Material/roads/links.shp"
+    node_shapefile = "./Material/roads/nodes.shp"
+    map_shapefile = "./Material/shape/isle_of_wight.shp"
+    elevation_file = "Material/elevation/SZ.asc"
+    json_file = "Material/itn/solent_itn.json"
 
     #Create instance for multiple routes (Debugged with ChatGPT on order of argument)
     route_selector = MultipleRoutes(json_file, elevation_file, node_shapefile, map_shapefile, road_shapefile)
