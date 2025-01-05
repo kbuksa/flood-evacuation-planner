@@ -4,6 +4,26 @@ from orientation_checker import OrientationChecker
 from map_visualiser import MapVisualiser
 from route_planner import RoutePlanner
 
+"""Main program module for Isle of Wight emergency route planning system.
+
+This module uses various components from other supporting files to
+help users find the safest routes to high ground during a potential
+flooding. This program handles:
+- User location input and validation
+- Elevation and terrain analysis
+- Route planning to nearest high ground
+- Map visualisation
+
+The program implements solutions to Tasks 1-8, with additional 
+features:
+- Point-In-Polygon (PiP) (ray-casting algorithm) check
+- Alternative highest point for additional options and routing.
+
+Use:
+Run this file to start the program, enter this in the terminal
+once you are within the project's working directory:
+python main.py
+"""
 
 def main():
     """
@@ -32,11 +52,9 @@ def main():
     Graph tree used to conduct shortest path algorithm from
     user point to highest point nodes.
 
-    Extras:
-
-    Ray-Casting Algorithm: Identifies if the entered point is WITHIN
-    the Isle of Wight multipolygon. Standardised to work on any other
-    shapefile for reusability & good coding practices.
+    The program will exit if the user's location is:
+    - Outside the boundary box (430000, 80000) to (465000, 95000)
+    - Outside the Isle of Wight shapefile boundary
     """
     # File paths for base map, elevation, and shapefile
     map_file = "Material/background/raster-50k_2724246.tif"

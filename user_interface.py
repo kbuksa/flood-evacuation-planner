@@ -1,21 +1,33 @@
 from point import Point
 
+"""Module for interacting with the user thorugh input and output commands.
+
+This module provieds methods for taking user inputs for their location
+and returning updates on the program's progress and outputting information
+about their evacuation.
+"""
+
 class UserInterface:
-    """Handles user inputs and system outputs"""
+    """A class that handles user inputs and system outputs
+    
+    This class provides methods for getting user input for locations
+    and coordinates, and displaying results of various operations
+    and boundary checks.
+    """
 
     def __init__(self):
-        """
-        Initialises UserInterface objects.
-        Currently no attributes needed to be initialised.
+        """Initialises UserInterface objects.
+
+        No attributes needed to be initialised.
         """
         pass
 
     def input_location(self):
-        """
-        Ask user to input location (Easting & Northing). 
+        """Ask user to input location (Easting & Northing). 
 
         Returns: 
-            Point(easting, northing) (object).
+            Point (object): A Point object representing the input location,
+                            coloured red and labelled as 'User Location'
         """
         # Take Easting & Northing inputs
         easting = float(input("Enter Easting Coordinate: "))
@@ -24,9 +36,11 @@ class UserInterface:
         return Point(easting, northing, 'User Location', 'red')
     
     def input_triplet_points(self):
-        """
-        User to enter three points (p, q, r) as x, y coordinates.
-        Returns the points as Point objects.
+        """Prompt User to enter three points (p, q, r) as x, y coordinates.
+        
+        Returns:
+        p, q, r (tuple): Three Point objects (p, q, r) representing 
+                        the input coordinates
         """
         print("Enter the coordinates for point p (x, y):")
         p_x = float(input("Enter the x-coordinate of point p: "))
@@ -49,12 +63,11 @@ class UserInterface:
         return p, q, r
 
     def boundary_check_display(self, point, is_inside_boundary):
-        """
-        Displays result of the boundary check for Point object
+        """Displays result of the boundary check for Point object
         
-        Arguments:
-            point (Point object): Point object to be checked
-            is_inside_boundary (bool): outcome of point boundary check
+        Args:
+        - point (Point object): Point object to be checked
+        - is_inside_boundary (bool): Outcome of point boundary check
         """
         if is_inside_boundary:
             print(f"The coordinate {point} is WITHIN the box!")
@@ -64,13 +77,12 @@ class UserInterface:
             quit()
     
     def within_shapefile_check(self, point, is_inside_shapefile):
-        """
-        Displays result of the shapefile boundary check for Point object
+        """Displays result of the shapefile boundary check for Point object
         
-        Arguments:
-            point (Point object): Point object to be checked
-            is_inside_shapefile (bool): outcome of point shapefile 
-            boundary check
+        Args:
+        - point (Point object): Point object to be checked
+        - is_inside_shapefile (boolean): outcome of point shapefile 
+                                        boundary check
         """
         if is_inside_shapefile:
             print(f"The coordinate {point} is WITHIN Isle of Wight!")
@@ -80,6 +92,13 @@ class UserInterface:
             quit()
     
     def elevation_output(self, elev_type , elevation, coords):
+        """Display elevation information for a point.
+
+        Args:
+        - elev_type (str): Type of elevation being displayed
+        - elevation (float): Elevation value
+        - coords (tuple): Coordinates of the point
+        """
         if elevation:
             print(f"{elev_type} elevation within 5km: {elevation}m")
             print(f"Coordinates of point: {coords}")

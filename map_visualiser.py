@@ -9,10 +9,39 @@ from shapely.geometry import LineString
 from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
 from matplotlib.patches import Circle
 import numpy as np
-from point import Point
 
+"""Map visualisation module for displaying routes and elevation data.
+
+This module handles all map-related tasks including:
+- Loading and displaying base map
+- Mapanging elevation raster data
+- Plotting routes, points and boundaries
+- Implementing ray-casting algorithm to check if user point is in polygon
+- Creating buffer zones for elevation raster data.
+
+This module also implements cartographic design features:
+- north arrow
+- scalebar
+- legend
+- elevation colour bar
+"""
 
 class MapVisualiser:
+    """Handles map visualisation and geospatial data processing.
+
+    Attributes:
+    __elevation (str): Elevation raster file
+    unmasked_elevation (np.array): Raw loaded elevation data
+    unmasked_transform (list): Transform data for unmasked elevation data
+    __masked_elevation (np.array): Masked elevation data
+    __masked_transform (list): Transform for masked data
+    __base_map (str): Path to base map file
+    __shapefile (str): Path to boundary shapefile
+    __buffer_radius (int): Radius in metres for analysis
+    __point_list (list): List of Point objects to display
+    __all_polygons (list): List of shapefile polygons
+    __route_fids (list): List of route feature IDs
+    """
 
     def __init__(self, base_map, elevation_map, shapefile):
         # Attributes to store elevation file and loaded elevation data
@@ -32,12 +61,13 @@ class MapVisualiser:
         self.__route_fids = []
 
     def load_base_map(self):
-        """
-        Takes the path to the map file and loads it
+        """Load and process the basemap raster file.
 
-        Following good practice to use `with` to open and handle files
-        as taught in lecture, while utilising `rasterio.open()` function
-        to customise the approach.
+        Opens and reads the basemap tif using rasterio.
+
+        Returns:
+        - load_map (np.array): Loaded base map data
+        - base_map_extent (tuple): bounds of base map edges.
         """
         with rasterio.open(self.__base_map) as src:
             load_map = src.read(1)
@@ -47,12 +77,11 @@ class MapVisualiser:
             return load_map, base_map_extent
 
     def load_elevation_raster(self):
-        """
-        Takes path to the elevation raster and loads it
+        """Load and process elevation data within user location buffer.
 
-        Following good practice to use `with` to open and handle files
-        as taught in lecture, while utilising `rasterio.open()` function
-        to customise the approach.
+        Opens and reads the elevation raster using rasterio.
+        Loads raster in 10km x 10km window, then masks to a 5km radius
+        around user point. Stores masked and unmasked raster data.
         """
         # Sets the buffer to be 10kmx10km
         buffer_bounds = (
@@ -89,9 +118,13 @@ class MapVisualiser:
             self.__masked_transform = transform
 
     def load_shapefile(self):
-        """
-        Load the shapefile as a GeoDataFrame to get its
-        datapoints and connection lines
+        """Load and process Isle of Wight boundary shapefile
+
+        Reads shapefile using Geopandas and extracts all polygons
+        from multipolygon
+
+        Returns:
+        shape_data (geopandas.GeoDataFrame): Loaded IoW shapefile data
         """
         shape_data = gpd.read_file(self.__shapefile)
 
@@ -102,7 +135,11 @@ class MapVisualiser:
         return shape_data
     
     def add_point_to_list(self, point):
-        """Add Point to points list"""
+        """Add Point object to visualisation list
+        
+        Args:
+        - point (Point): Point object to be added to list
+        """
         self.__point_list.append(point)
         
         # When first point added (user point), load elevation data
@@ -110,16 +147,44 @@ class MapVisualiser:
             self.load_elevation_raster()
 
     def set_route(self, route):
-        """Add route to connect the user and highest points"""
+        """Add route to connect the user and highest points
+        
+        Args:
+        - route (list): List of routes to be added to list
+        """
         self.__route_fids.append(route)
 
     def x_intercept(self, point_y, px1, py1, px2, py2):
-        """Calculate the x intercept for ray casting algorithm"""
+        """Calculate x intercept for ray casting algorithm.
+        
+        Args:
+        - point_y (float): Y-coordinate of the test point
+        - px1 (float): X-coordinate of first polygon point
+        - py1 (float): Y-coordinate of first polygon point
+        - px2 (float): X-coordinate of second polygon point
+        - py2 (float): Y-coordinate of second polygon point
+
+        Returns:
+        float: X-coordinate of the intersection point
+        """
         # calculation for the x intercept
         return ((point_y - py1) / (py2 - py1)) * (px2 - px1) + px1
 
     def rey_casting_algorithm(self, point_x, point_y, polygon):
-        """Ray casting algorithm to determine if point is inside polygon"""
+        """Ray casting algorithm to determine if point is inside polygon.
+        
+        Uses ray-casting algorithm to check if point lies inside a
+        polygon by counting intersections between the horizontal ray 
+        and the polygon's boundary.
+
+        Args:
+        - point_x (float): X-coordinate of test point
+        - point_y (float): Y-coordinate of test point
+        - polygon (Polygon): Polygon to test against
+
+        Returns:
+        boolean: True if point is inside polygon, False otherwise
+        """
 
         # Set count for how many intersections
         intersect_count = 0
@@ -154,7 +219,17 @@ class MapVisualiser:
         return intersect_count % 2 == 1
 
     def polygon_handling(self, point_x, point_y):
-        """Handle ray casting for polygons or multipolygons"""
+        """Handle ray casting for polygons and multipolygons.
+
+        Runs ray-casting algorithm test on all polygons given.
+        
+        Args:
+        - point_x (float): X-coordinate of test point
+        - point_y (float): Y-coordinate of test point
+
+        Returns:
+        bool: True if point is within any polygon, False otherwise
+        """
 
         # Cycle through all records in list
         for polygon in self.__all_polygons:
@@ -172,15 +247,28 @@ class MapVisualiser:
             return self.rey_casting_algorithm(point_x, point_y, polygon)
 
     def is_point_in_shapefile(self, point):
-        """Checks if point is within the shapefile boundaries"""
+        """Checks if point is within the shapefile boundaries.
+        
+        Args:
+        -point (Point): Point object to test
+
+        Returns:
+        bool: True if point is within shapefile boundary, False otherwise
+        """
         if not self.__all_polygons:
             self.load_shapefile()
         return self.polygon_handling(point.get_x(), point.get_y())
 
     def set_map_boundary(self, user_location):
-        """
-        Take the user location point and calculate a 20km x 20km
-        boundary to display the map with point in centre.
+        """Calculate map display boundaries centred on user location.
+
+        Creates a 20km x 20km boundary box.
+
+        Args:
+        - user_location (Point): User's location point
+
+        Returns:
+        tuple: (min_x, max_x, min_y, max_y) defining map boundaries
         """
         # Extract the user point to get coordinates
         x_coord = user_location.get_x()
@@ -196,9 +284,16 @@ class MapVisualiser:
 
 
     def highest_point_in_radius(self):
-        """
+        """Find highest elevation within buffer radius.
+
         Identifies the highest point within a 5 km radius of user's location.
-        This will use the elevation data and calculate the highest point within the buffer.
+        This will use the elevation data and calculate 
+        the highest point within the buffer.
+
+        Returns:
+        - highest_elevation (float): The elevation value at highest point
+        - highest_point_coords (tuple): (easting, northing) coordinates 
+                                        of highest point
         """
         highest_elevation = np.max(self.__masked_elevation)
         row, col = np.unravel_index(np.argmax(self.__masked_elevation), 
@@ -213,12 +308,15 @@ class MapVisualiser:
         return highest_elevation, highest_point_coords
 
     def alternative_highest_point_in_radius(self):
-        """
+        """Find 95th percentile highest elevation within buffer radius.
+
         Identifies the 95% highest point within a 5 km radius 
         of the user's location as an alternative.
 
-        This will use the elevation data and calculate the 
-        highest point within the buffer.
+        Returns:
+        - closest_elevation (float): The elevation value at alternative point
+        - highest_point_coords (tuple): (easting, northing) coordinates 
+                                        of alternative point
         """
         # Find the highest point in buffer
         highest_elevation = np.max(self.__masked_elevation)
@@ -245,13 +343,20 @@ class MapVisualiser:
         return closest_elevation, highest_point_coords
 
     def display_map(self, map_boundary):
-        """
-        Displays the Matplotlib base map, elevation raster, and
-        IoW shapefile layers.
+        """Create and display the final map visualisation.
 
-        Sets the map plot to be 20km x 20km using map_boundary
+        Combines all map elements including:
+        - Base map
+        - Elevation raster
+        - Route lines
+        - Point markers
+        - North arrow
+        - Scale bar
+        - Legend
+        - Elevation colour bar
 
-        Adds a colour bar to describe the elevation raster data
+        Args:
+        - map_boundary (tuple): the min and max x- and y- for map extent
         """
         # Extract the boundary tuple to get coord values
         min_x, max_x, min_y, max_y = map_boundary
