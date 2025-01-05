@@ -130,6 +130,8 @@ def main():
             route_planner.nearest_node_to_point(user_location)
         end_node_fid, end_node = \
             route_planner.nearest_node_to_point(highest_point)
+        alt_end_node_fid, alt_end_node = \
+            route_planner.nearest_node_to_point(second_highest_point)
 
         # Adding node points to list for plotting
         start_node_point = Point('start node', start_node[0], 
@@ -138,13 +140,21 @@ def main():
         end_node_point = Point('end node', end_node[0], 
                               end_node[1])
         map_visualiser.add_point_to_list(end_node_point)
+        alt_end_node_point = Point('alt end node', alt_end_node[0], 
+                              alt_end_node[1])
+        map_visualiser.add_point_to_list(alt_end_node_point)
 
         # Find shortest path from user node to highest point node
         route_result = route_planner.get_route(start_node_fid, end_node_fid)
 
+        # Find shortest path from user node to alt highest point node
+        alt_route_result = route_planner.get_route(start_node_fid, 
+                                                   alt_end_node_fid)
+
         if route_result:
             # Add route to map
             map_visualiser.set_route(route_result)
+            map_visualiser.set_route(alt_route_result)
 
         # Visualise map
         map_boundaries = map_visualiser.set_map_boundary(user_location)
