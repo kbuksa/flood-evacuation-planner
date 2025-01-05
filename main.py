@@ -53,7 +53,6 @@ def main():
     program_ui = UserInterface()
     orientation_checker = OrientationChecker()
     map_visualiser = MapVisualiser(map_file, elevation_file, shapefile_iow)
-    route_planner = RoutePlanner(node_shapefile, elevation_file, json_file)
 
     # Store user location
     user_location = program_ui.input_location()
@@ -92,9 +91,6 @@ def main():
 
         # Find the highest point within a specified radius
         highest_elev, highest_coords = map_visualiser.highest_point_in_radius()
-        # elevation_data, highest_elevation, highest_coords = \
-        #     highest_point_finder.find_highest_point_within_radius(
-        #     user_location, radius_km=5)
         if highest_elev:
             print(f"Highest elevation within 5km: {highest_elev} meters")
             print(f"Coordinates of highest point: {highest_coords}")
@@ -123,6 +119,12 @@ def main():
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(second_highest_point)
 
+        unmasked_elev_data = (map_visualiser.unmasked_elevation, 
+                              map_visualiser.unmasked_transform)
+
+        route_planner = RoutePlanner(node_shapefile, unmasked_elev_data, 
+                                     json_file)
+
         # ITN node identification
         start_node_fid, start_node = \
             route_planner.nearest_node_to_point(user_location)
@@ -142,7 +144,7 @@ def main():
 
         if route_result:
             # Add route to map
-            map_visualiser.set_route(route_result, route_planner.graph)
+            map_visualiser.set_route(route_result)
 
         # Visualise map
         map_boundaries = map_visualiser.set_map_boundary(user_location)

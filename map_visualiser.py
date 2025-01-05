@@ -5,6 +5,7 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 from shapely.geometry import Point as shp_point
 from shapely.geometry import mapping
+from shapely.geometry import LineString
 from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
 from matplotlib.patches import Circle
 import numpy as np
@@ -16,6 +17,10 @@ class MapVisualiser:
     def __init__(self, base_map, elevation_map, shapefile):
         # Attributes to store elevation file and loaded elevation data
         self.__elevation = elevation_map
+        # Elevation data before masking
+        self.unmasked_elevation = None
+        self.unmasked_transform = None
+        # Elevation data after masking
         self.__masked_elevation = None
         self.__masked_transform = None
 
@@ -24,7 +29,7 @@ class MapVisualiser:
         self.__buffer_radius = 5000
         self.__point_list = []
         self.__all_polygons = []
-        self.__route_line = None
+        self.__route_fids = []
 
     def load_base_map(self):
         """
@@ -49,12 +54,12 @@ class MapVisualiser:
         as taught in lecture, while utilising `rasterio.open()` function
         to customise the approach.
         """
-        # Sets the buffer radius
+        # Sets the buffer to be 10kmx10km
         buffer_bounds = (
-            self.__point_list[0].get_x() - self.__buffer_radius,
-            self.__point_list[0].get_y() - self.__buffer_radius,
-            self.__point_list[0].get_x() + self.__buffer_radius,
-            self.__point_list[0].get_y() + self.__buffer_radius,
+            self.__point_list[0].get_x() - self.__buffer_radius*2,
+            self.__point_list[0].get_y() - self.__buffer_radius*2,
+            self.__point_list[0].get_x() + self.__buffer_radius*2,
+            self.__point_list[0].get_y() + self.__buffer_radius*2,
         )
 
          # Create a circular buffer geometry using Shaply
@@ -63,17 +68,17 @@ class MapVisualiser:
         buffer_radius = user_point.buffer(self.__buffer_radius)
         
         with rasterio.open(self.__elevation) as elev:
-            # Set elevation raster bounds to 5km x 5km for buffer
+            # Set elevation raster bounds to 10km x 10km for initial buffer
             buffer_window = rasterio.windows.from_bounds(
                 left=buffer_bounds[0], bottom=buffer_bounds[1],
                 right=buffer_bounds[2], top=buffer_bounds[3],
                 transform=elev.transform)
             
             # Read raster data within window bounds
-            buffer_window_data = elev.read(1, window=buffer_window)
-            window_transform = rasterio.windows.transform(buffer_window,
+            self.unmasked_elevation = elev.read(1, window=buffer_window)
+            self.unmasked_transform = rasterio.windows.transform(buffer_window,
                                                           elev.transform)
-            # Mask the raster with the circular buffer
+            # Mask the raster with the circular buffer of 5km
             masked_elev, transform = mask(elev, 
                                           [mapping(buffer_radius)], 
                                           crop=True)
@@ -104,13 +109,9 @@ class MapVisualiser:
         if len(self.__point_list) == 1:
             self.load_elevation_raster()
 
-    def set_route(self, route, graph):
+    def set_route(self, route):
         """Add route to connect the user and highest points"""
-        route_coords = []
-        for node in route:
-            coords = graph.nodes[node]['coords']
-            route_coords.append(coords)
-        self.__route_line = route_coords
+        self.__route_fids.append(route)
 
     def x_intercept(self, point_y, px1, py1, px2, py2):
         """Calculate the x intercept for ray casting algorithm"""
@@ -288,12 +289,18 @@ class MapVisualiser:
 
         # Clips the elevation plot to only show within set circle (mask)
         elev_plot.set_clip_path(circle)
-        
-        # Plot route if it exists
-        if self.__route_line:
-            route_coords = np.array(self.__route_line)
-            ax.plot(route_coords[:, 0], route_coords[:, 1], 
-                    color='blue', label='Shortest Route')
+
+        for route in self.__route_fids:
+            # Chat GPT used to help in plotting the route using the road links
+            # And for setting label only once
+            for line in route:
+                coords = line['coords']
+                route_line = LineString(coords)
+
+                x, y = route_line.xy
+                ax.plot(x, y, color='blue', label='Shortest route' if 
+                        'Shortest route' not in 
+                        [line.get_label() for line in ax.lines] else None)
 
         # Plot all markers in self.__point_list as red points
         colors = plt.cm.viridis(np.linspace(0, 1, len(self.__point_list)))
@@ -320,7 +327,7 @@ class MapVisualiser:
         # Scalebar created using documentation from Matplotlib documentation
         # https://matplotlib.org/stable/api/_as_gen/mpl_toolkits.axes_grid1.anchored_artists.AnchoredSizeBar.html
         scalebar = AnchoredSizeBar(ax.transData,
-                           2000, '10 km', 'lower right', 
+                           2000, '2 km', 'lower right', 
                            pad=0.8,
                            color='black',
                            frameon=True,
