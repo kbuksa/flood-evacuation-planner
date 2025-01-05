@@ -207,8 +207,8 @@ class MapVisualiser:
         # Convert indices to coordinates
         highest_easting, highest_northing = rasterio.transform.xy \
             (self.__masked_transform, row, col)
-        highest_point_coords = (round(highest_easting), 
-                                round(highest_northing))
+        highest_point_coords = (highest_easting, 
+                                highest_northing)
         
         return highest_elevation, highest_point_coords
 
@@ -239,8 +239,8 @@ class MapVisualiser:
         # Convert indices to coordinates
         highest_easting, highest_northing = rasterio.transform.xy \
             (self.__masked_transform, row, col)
-        highest_point_coords = (round(highest_easting), 
-                                round(highest_northing))
+        highest_point_coords = (highest_easting, 
+                                highest_northing)
         
         return closest_elevation, highest_point_coords
 
