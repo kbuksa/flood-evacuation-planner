@@ -420,6 +420,15 @@ d7750a5cb7301e3cb2f43b642924f628b6fda576: fix: added instantiate '()' in create 
 
 - Managed to break down the `multiple_routes_display.py` to identify the nearest node for Task 7.
 - Fix the style across programmes on the main branch to follow the PEP8 style standard as per assignment requirement.
+- Fixed highest point identification algorithm to correctly work within 5km radius buffer
+- Optimised elevation data loading to improve performance
+- Developed and integrated `RoutePlanner` class for ITn nearest node identification and route calculation
+- Added Naismith's rule implementation for accurate route weighting
+- Upgraded map visualisation features
+- Added proper road link LineString plotting for accurate route display
+- Added alternative point shortest path mapping
+- Added north arrow for map orientation
+- Integrated scale bar for distance reference
 
 ### Relevant Commits
 
@@ -433,3 +442,17 @@ d27505814f68413b109b70a113d345393a62a805: style: fixed PEP8 style for nearest_no
 
 6b6f57d47dfb9d0ff84ba7b732f803bf8678553a: styling fix: updated orientation.py to adhere to PEP8 style standard
 
+### 24130402 Branch
+
+- cbde351e92e73b6bf27a6b7484f6ed07ae8b4b5b - Feature: implemented RoutePlanner class to identify nearest ITN node from coordinates. Integrated with main program.
+- d5661c47f3d57490dd68570fbffd11708df3f7a6 - Feature: integrated node plotting on map.
+- 4d5a4be7efc99d5393b538ec529beea7c1c75b72 - Integration: Integrated loading elevation data and graph creation methods from multiple_routes_display.py to use in the project environment RoutePlanner class.
+- 59383b27b73e14917ac066f6d1395026ff1c13ff - Feature: able to draw the shortest path between user point and highest point nodes. NOTE: does not take into account elevation difference.
+- 9892f568bd8dc8a7bdbb02a37e68dcc042e25a81 - Implementation: attempting to add elevation values to nodes but they do not yet load. Program currently displays shortest path between nodes.
+- 772758b69a2e25a2dac3bab45f9ffa571f19a0ef - FIX: highest point search (and alternative highest) now correctly searches within 5km buffer from user point.
+- 439eea48d08185bb9086e8bced95e39844fe22bd - Feature: added north arrow to map.
+- 0bf7f6f6e8454c284725cb86bc7d8d2b1730f320 - Feature: Added scale bar to map.
+- 97e3d827a9c3df36a97f0f5239e847e70c31223b - Optimisation: optimised loading elevation data to be done once. Optimised highest and alt highest points identification.
+- f990308ffab4cacdc81477808668e516c64b8dcc - Feature & optimisation: Use loaded elevation data from MapVisualiser for faster performance. Get route now returns the values of fid to get the route between nodes of fastest path.
+- 2ffee6e50f0f02f07c843b27aa672a63d3507da9 - Feature: added node and route to alternative highest point node.
+- 56badba61848548abbe2cf9340814de4e4731f79 - Feature: added attribute to determine what the point's colour will be.
