@@ -413,3 +413,23 @@ c3f38c08b8c1ec0e63f113c31bba2e4f603edb50: fix: replaced json_file to file to rea
 d7750a5cb7301e3cb2f43b642924f628b6fda576: fix: added instantiate '()' in create graph function
 
 39433899a1bc4161e5966ada47165862a646fcbe: fix: read x and y coordinates using geom via geopandas in finding_nearest_node function
+
+## Term Break (Prior to Assignment Deadline)
+
+### Tasks Accomplished This Week
+
+- Managed to break down the `multiple_routes_display.py` to identify the nearest node for Task 7.
+- Fix the style across programmes on the main branch to follow the PEP8 style standard as per assignment requirement.
+
+### Relevant Commits
+
+#### 24169591---azra Branch
+
+d27505814f68413b109b70a113d345393a62a805: style: fixed PEP8 style for nearest_node.py
+
+41e77c6185d3aed225ebbc5ffc104ffbded3e118: styling fix: updated convex_hull_24169591.py to adhere to PEP8 style standard
+
+645f3be080c613a979ce565765be24955f8f4824: styling fix: updated orientation_checker.py to adhere to PEP8 style standard
+
+6b6f57d47dfb9d0ff84ba7b732f803bf8678553a: styling fix: updated orientation.py to adhere to PEP8 style standard
+
