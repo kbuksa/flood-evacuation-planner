@@ -310,7 +310,7 @@ class MapVisualiser:
                         f'Shortest route:\n{label}' not in 
                         [line.get_label() for line in ax.lines] else None)
 
-        for i, point in enumerate(self.__point_list):
+        for point in self.__point_list:
             ax.plot(point.get_x(), point.get_y(),
                     'o', label=point.get_label(), color=point.get_colour())
 
