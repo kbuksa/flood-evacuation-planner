@@ -14,15 +14,21 @@ class NearestNode():
         self.__point_list = []  # Initialize the point list here
         self.elevation_raster = None
         self.elevation_bounds = None
-        self.node_gdf = self.load_node_gdf(road_shapefile)  # Load the nodes GeoDataFrame
+        self.node_gdf = self.load_node_gdf(road_shapefile)  
+        # Nodes are loaded via GeoDataFrame
 
     def load_node_gdf(self, road_shapefile):
         """
-        Load the nodes GeoDataFrame from the shapefile
+        Load the nodes GeoDataFrame from the shapefile.
+
+        Returns loaded GeoDataFrame of road nodes
         """
         return gpd.read_file(road_shapefile)
 
     def load_elevation_data(self, elevation_file):
+        """
+        Load elevation data from ASCII file to be returned into a NumPy array.
+        """
         elevation_data = []
         with open(elevation_file, "r") as file:
             for _ in range(6):
@@ -33,23 +39,29 @@ class NearestNode():
 
     def load_elevation_raster(self):
         """
-        Loads the elevation raster file using rasterio and returns the elevation data and bounds.
+        Loads the elevation raster file using rasterio. 
+        Returns the elevation data and bounds.
         """
-        with rasterio.open(self.elevation_file) as src:  # Now we use self.elevation_file
+        with rasterio.open(self.elevation_file) as src:
             self.elevation_raster = src.read(1)  # Read the first band (elevation data)
             self.elevation_bounds = src.bounds  # Get the bounding box of the raster
         return self.elevation_raster, self.elevation_bounds
+    # ChatGPT utilised in debugging in lines 37-45
 
     def add_point_to_list(self, point):
         """
-        Adds a point to the point list for later processing.
+        Adds a point to the internal point.
         """
         self.__point_list.append(point)
 
     def find_highest_point_within_radius(self):
         """
         Identifies the highest point within a 5 km radius of the user's location.
-        This will use the elevation data and calculate the highest point within the buffer.
+        This will use the elevation data and calculate the highest point within
+        the buffer.
+
+        Returns a tuple of the highest elevation value and coordinates of the
+        point (Easting, Northing).
         """
         if not self.__point_list:
             return None, None  # Return None if no points have been added
@@ -76,10 +88,14 @@ class NearestNode():
         highest_northing = round(highest_northing)
 
         return highest_elevation, (highest_easting, highest_northing)
+    # Using the function from the main branch (finding the highest point from 
+    # Task 6) to assist in finding the highest point to then find the nearest node
 
     def find_nearest_node(self, point):
         """
-        Rtree indexing format as taught in lecture
+        Find the nearest road node to a given point using R-tree indexing.
+
+        Returns integer of the ID of the nearest node.
         """
         if not hasattr(self, 'spatial_index'):
             self.spatial_index = index.Index()
@@ -93,11 +109,18 @@ class NearestNode():
         return self.node_gdf.iloc[nearest_idx]['fid']
 
     def get_highest_elevation_and_nearest_node(self):
+        """
+        Get the highest elevation and its nearest node.
+
+        Returns a tuple of the highest elevation, coordinates of the point,
+        and nearest ID.
+        """
         highest_elevation, highest_coords = self.find_highest_point_within_radius()
         if highest_coords:
             nearest_node = self.find_nearest_node(highest_coords)
             return highest_elevation, highest_coords, nearest_node
         return None, None, None
+    # ChatGPT utilised in debugging assistance in lines 98-104
 
     
 #Test with main programme
@@ -109,11 +132,11 @@ def main():
     map_visualiser = MapVisualiser(base_map_file, elevation_file, road_shapefile)
     
     # Define user location and add it to point list
-    user_location = Point("user location", 439619, 85800)  # Replace with actual coordinates
+    user_location = Point("user location", 439619, 85800)
     map_visualiser.add_point_to_list(user_location)
     
     # Create NearestNode instance
-    nearest_node = NearestNode(elevation_file, road_shapefile)  # Pass the shapefile path here
+    nearest_node = NearestNode(elevation_file, road_shapefile) 
     
     # Add the user location to the nearest node instance's point list
     nearest_node.add_point_to_list(user_location)
