@@ -21,7 +21,7 @@ class UserInterface:
         easting = float(input("Enter Easting Coordinate: "))
         northing = float(input("Enter Northing Coordinate: "))
         # Return Point object created
-        return Point("User Location", easting, northing)
+        return Point(easting, northing, 'User Location', 'red')
     
     def input_triplet_points(self):
         """

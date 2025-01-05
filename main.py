@@ -97,8 +97,8 @@ def main():
         else:
             print("No valid elevation data found within the specified radius.")
 
-        highest_point = Point('highest_point', highest_coords[0], 
-                              highest_coords[1])
+        highest_point = Point(highest_coords[0], highest_coords[1],
+                              'highest_point', 'darkblue')
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(highest_point)
 
@@ -113,9 +113,9 @@ def main():
         else:
             print("No valid elevation data found within the specified radius.")
 
-        second_highest_point = Point('second_highest_point', 
-                                     alt_highest_coords[0], 
-                                     alt_highest_coords[1])
+        second_highest_point = Point(alt_highest_coords[0], 
+                                     alt_highest_coords[1], 
+                                     'second_highest_point', 'gold')
         # Storing highest_point Point objects
         map_visualiser.add_point_to_list(second_highest_point)
 
@@ -134,14 +134,14 @@ def main():
             route_planner.nearest_node_to_point(second_highest_point)
 
         # Adding node points to list for plotting
-        start_node_point = Point('start node', start_node[0], 
-                              start_node[1])
+        start_node_point = Point(start_node[0], start_node[1],
+                                 'start node', 'orange')
         map_visualiser.add_point_to_list(start_node_point)
-        end_node_point = Point('end node', end_node[0], 
-                              end_node[1])
+        end_node_point = Point(end_node[0], end_node[1],
+                               'end node', 'purple')
         map_visualiser.add_point_to_list(end_node_point)
-        alt_end_node_point = Point('alt end node', alt_end_node[0], 
-                              alt_end_node[1])
+        alt_end_node_point = Point(alt_end_node[0], alt_end_node[1],
+                                   None, 'purple')
         map_visualiser.add_point_to_list(alt_end_node_point)
 
         # Find shortest path from user node to highest point node

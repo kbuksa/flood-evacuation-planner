@@ -290,24 +290,29 @@ class MapVisualiser:
         # Clips the elevation plot to only show within set circle (mask)
         elev_plot.set_clip_path(circle)
 
-        for route in self.__route_fids:
+        # Style options to give the 2 routes
+        route_styling = [['blue', 'highest point'], 
+                         ['magenta', 'alt highest point']]
+
+        for i, route in enumerate(self.__route_fids):
             # Chat GPT used to help in plotting the route using the road links
             # And for setting label only once
+            colour, label = route_styling[i]
+
             for line in route:
                 coords = line['coords']
                 route_line = LineString(coords)
-
                 x, y = route_line.xy
-                ax.plot(x, y, color='blue', label='Shortest route' if 
-                        'Shortest route' not in 
-                        [line.get_label() for line in ax.lines] else None)
 
-        # Plot all markers in self.__point_list as red points
-        colors = plt.cm.viridis(np.linspace(0, 1, len(self.__point_list)))
+                # Set label only once
+                ax.plot(x, y, color=colour, 
+                        label=f'Shortest route:\n{label}' if 
+                        f'Shortest route:\n{label}' not in 
+                        [line.get_label() for line in ax.lines] else None)
 
         for i, point in enumerate(self.__point_list):
             ax.plot(point.get_x(), point.get_y(),
-                    'o', label=point.get_label(), color=colors[i])
+                    'o', label=point.get_label(), color=point.get_colour())
 
         # Set plot limits using given boundaries
         ax.set_xlim(min_x, max_x)
