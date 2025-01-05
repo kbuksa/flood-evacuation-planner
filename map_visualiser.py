@@ -108,6 +108,8 @@ class MapVisualiser:
             self.unmasked_transform = rasterio.windows.transform(buffer_window,
                                                           elev.transform)
             # Mask the raster with the circular buffer of 5km
+            # Chat GPT used to figure out how to mask elevation
+            # data when loading it using rasterio and shapely
             masked_elev, transform = mask(elev, 
                                           [mapping(buffer_radius)], 
                                           crop=True)
@@ -234,6 +236,7 @@ class MapVisualiser:
         # Cycle through all records in list
         for polygon in self.__all_polygons:
             # Check if the polygon is a MultiPolygon
+            # Chat GPT used to identify how to handle multi polygon cases
             if polygon.geom_type == "MultiPolygon":
                 # Splits MultiPolygon into respective polygons
                 for single_polygon in polygon.geoms:
@@ -296,6 +299,8 @@ class MapVisualiser:
                                         of highest point
         """
         highest_elevation = np.max(self.__masked_elevation)
+        # Chat GPT used to figure out how to get the relative
+        # row and column of elevation and convert it to coordinate
         row, col = np.unravel_index(np.argmax(self.__masked_elevation), 
                                             self.__masked_elevation.shape)
         
@@ -330,6 +335,8 @@ class MapVisualiser:
                                         target_elevation)
         
         # Get the highest elevation from the remaining elevation
+        # Chat GPT used to figure out how to get the relative
+        # row and column of elevation and convert it to coordinate
         closest_elevation = np.ma.max(self.__masked_elevation)
         row, col = np.unravel_index(np.ma.argmax(alt_elev), 
                                     self.__masked_elevation.shape)
