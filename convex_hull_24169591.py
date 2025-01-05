@@ -45,6 +45,7 @@ class ConvexHull():
                # Column names written followed by a line break
                for point in points:
                     n.write(f"{point.get_x()}, {point.get_y()}\n")
+        # ChatGPT was used to debug in writing column names (line 38)
 
     def LeftMostPoint(self,points):
         """
@@ -121,6 +122,8 @@ class ConvexHull():
         
         print(f"Convex Hull: {P}")
         return P
+    # Debugging assistance with Gen AI assistance in implementing 
+    # special condition (lines 79 and 84) 
 
 
     def PlotConvexHull(self, points, hull):
