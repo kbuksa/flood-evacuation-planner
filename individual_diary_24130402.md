@@ -771,10 +771,6 @@ To help with future integration of the code into future classes, I also decided 
 
 ```python
 def node_index_insertion(idx, node_file):
-    """
-    Takes node data and iterates over each record to extract x & y values
-    to insert into tree index.
-    """
     # Iterate over all records in road nodes dataframe
     for n, point in node_file.iterrows():
         # Get the x and y coords from geometry column
@@ -791,3 +787,350 @@ def node_index_insertion(idx, node_file):
 - 7b5352c34631dd093a1a6518a6444e322a3ac1ca - Feature: extracted information about nearest to point and plotted it on the map.
 - 20a99b60d67a643d39403b06cd74572e329151f7 - Feature: plotted a fake test highest point coordinate and find its highest node to start working on Dijkstras shortest pathing.
 - 603a9c97f550a7d466b9519871cfd126e6c758a7 - Feature: converted repeating code to work in function to create resuable functions. Preparing to integrate work into main program.
+
+## Holiday Season
+
+### Tasks Accomplished
+
+#### Highest point identification fix
+
+When testing the program to check if it works on various coordinates, I noticed that sometimes the highest points would be plotted outside of the elevation radius. I have found out that how the elevation masking was done was not entirely correct, as it would be done in a 5km x 5km window and not a 5km buffer around the point.
+
+To add further to issues, I found that the program was not optimised properly as when finding the highest point it would require reloading the elevation raster multiple times, causing the program to be slow.
+
+To fix the issue of incorrect masking, I was required to load the data using a set of conditions to achieve the right masking, using the buffer radius set (5km) and the user coordinates, to only load elevation if it was within that distance. Once I had the masked elevation loaded, I would save the elevation information and transformation data in `MapVisualiser` attributes `self.__masked_elevation` and `self.__masked_transform`.
+
+```python
+# Sets the buffer to be 10kmx10km
+        buffer_bounds = (
+            self.__point_list[0].get_x() - self.__buffer_radius*2,
+            self.__point_list[0].get_y() - self.__buffer_radius*2,
+            self.__point_list[0].get_x() + self.__buffer_radius*2,
+            self.__point_list[0].get_y() + self.__buffer_radius*2,
+        )
+
+         # Create a circular buffer geometry using Shaply
+        user_point = shp_point(self.__point_list[0].get_x(), 
+                               self.__point_list[0].get_y())
+        buffer_radius = user_point.buffer(self.__buffer_radius)
+        
+        with rasterio.open(self.__elevation) as elev:
+            # Set elevation raster bounds to 10km x 10km for initial buffer
+            buffer_window = rasterio.windows.from_bounds(
+                left=buffer_bounds[0], bottom=buffer_bounds[1],
+                right=buffer_bounds[2], top=buffer_bounds[3],
+                transform=elev.transform)
+            
+            # Read raster data within window bounds
+            self.unmasked_elevation = elev.read(1, window=buffer_window)
+            self.unmasked_transform = rasterio.windows.transform(buffer_window,
+                                                          elev.transform)
+            # Mask the raster with the circular buffer of 5km
+            masked_elev, transform = mask(elev, 
+                                          [mapping(buffer_radius)], 
+                                          crop=True)
+            masked_elev = masked_elev[0]
+            
+            # Store loaded elevation and transform in attributes
+            self.__masked_elevation = masked_elev
+            self.__masked_transform = transform
+```
+
+Then, I could now update and optimise the highest point methods to use the already loaded data. Here is an example of how it was done in `highest_point_in_radius`.
+
+```python
+def highest_point_in_radius(self):
+    highest_elevation = np.max(self.__masked_elevation)
+    row, col = np.unravel_index(np.argmax(self.__masked_elevation), 
+                                        self.__masked_elevation.shape)
+    
+    # Convert indices to coordinates
+    highest_easting, highest_northing = rasterio.transform.xy \
+        (self.__masked_transform, row, col)
+    highest_point_coords = (highest_easting, 
+                            highest_northing)
+    
+    return highest_elevation, highest_point_coords
+```
+
+When plotting the raw elevation file as it is, it would still be in a 5km x 5km box, but the data within the radius of the user point would actually be with a value. To remove the excess of the elevation data, I would make use once again of the `Circle` built in class from Matplotlib and using the masked transform values for the bounds of the circle:
+
+```python
+# Get the exact bounds of the masked elevation data
+elevation_bounds = rasterio.transform.array_bounds(
+    height=self.__masked_elevation.shape[0],
+    width=self.__masked_elevation.shape[1],
+    transform=self.__masked_transform)
+
+# Create a circle patch for clipping & plots using map coords
+circle = Circle((self.__point_list[0].get_x(),
+                    self.__point_list[0].get_y()),
+                radius=self.__buffer_radius,
+                transform=ax.transData)
+
+# Overlay the elevation raster with transparency
+elev_plot = ax.imshow(self.__masked_elevation, 
+                        cmap='terrain', alpha=0.6,
+                        extent=(elevation_bounds[0],
+                                elevation_bounds[2],
+                                elevation_bounds[1],
+                                elevation_bounds[3]))
+```
+
+This would now correctly plot the elevation, optimise loading times in the program and successfully find points within the radius.
+
+#### Route Planner
+
+##### ITN Nearest Nodes
+
+As a team we had various files which all experimented with ITN nodes, `RTrees` and `NetworkX` to try and accomplish tasks 7 and 8. However, all these prior files (such as my `ITN_test.py`) only worked in their contained environment. To make progress in the project, I have taken initiative to create a class called `RoutePlanner` which would act as the class to take care of working with `Rtree` and `NetworkX` libraries. In its complete state, this class would make use of the node and link shapefiles supplied, the elevation data and the ITN json.
+
+Initially, this class took the methods created in the `ITN_test.py` file to put all nodes into an index and use a point as the query to find the nearest node. `RoutePlanner` would take the user point as its only parameter and extract the coordinates of the point to be used in the query and find the nearest node. The found node's coordinates would be returned and then used in the main program to create a new `Point` object to be able to map out the node point. This method was standardised to be used for whatever `Point` object was given as a query.
+
+The created nodes would then be appended into the point list in `MapVisualiser` to be then plotted.
+
+##### Shortest Path
+
+Task 8 was already tackled by Azra when working on the alternative route mapping in her isolated environment of `multiple_routes_display.py` and her approach was very good and she allowed me to use some of her logic to tackle the official task 8 working in `RoutePlanner`.
+
+The `create_graph` method was taken to create the `NetworkX` graph to use for finding the shortest path and `calculate_weight` was used to create weights for each edge to work with Naismith's rule. To make use the remaining methods from `multiple_routes_display.py`, I would be able to implement these methods to work within `main.py`:
+
+```python
+def update_weights(self):
+        for edge in self.graph.edges:
+            weight = self.calculate_weight(edge)
+            self.graph.edges[edge]['weight'] = weight
+    
+    def get_route(self, start_node, end_node):
+        self.update_weights()
+        route = nx.shortest_path(self.graph, source = start_node, 
+                                 target = end_node, weight = 'weight')
+        return route
+```
+
+This would allow me to enter the start and end nodes from the user and highest points to find the fastest route between them. Using the return from `get_route`, I would then set the `route` attribute in `MapVisualiser` to take the valeus from the shortest path calculation and store it in a list:
+
+```python
+def set_route(self, route, graph):
+    """Add route to connect the user and highest points"""
+    route_coords = []
+    for node in route:
+        coords = graph.nodes[node]['coords']
+        route_coords.append(coords)
+    self.__route_line = route_coords
+```
+
+This list would then be used to plot a line between the nodes to plot the actual shortest path on the map:
+
+```python
+# Plot route if it exists
+if self.__route_line:
+    route_coords = np.array(self.__route_line)
+    ax.plot(route_coords[:, 0], route_coords[:, 1], 
+            color='blue', label='Shortest Route')
+```
+
+Although the program would not have proper weighting, it would still manage to map the shortest path between the start and end node.
+
+After working for a while with the original method, I realised that no matter what, the elevation would not be read and would end up being 0. Therefore I would create the `get_elevation_at_point` to actually get the elevation of the start and end node to use for calculating the weight of the edge. However, with how the program was implemented this would require the elevation raster to be loaded with every method call, causing the program to run for an unacceptable amount of time.
+
+To tackle the constant need to load the elevation raster multiple times (across both `MapVisualiser` and `RoutePlanner`), I would optimise the code in `MapVisualiser` to load the raster data. I would first load the data in a 10km x 10km window and save the elevation and transform data into attributes `self.unmasked_elevation` and `self.unmasked_transform`.
+
+```python
+def load_elevation_raster(self):
+    # Sets the buffer to be 10kmx10km
+    buffer_bounds = (
+        self.__point_list[0].get_x() - self.__buffer_radius*2,
+        self.__point_list[0].get_y() - self.__buffer_radius*2,
+        self.__point_list[0].get_x() + self.__buffer_radius*2,
+        self.__point_list[0].get_y() + self.__buffer_radius*2,
+    )
+
+        # Create a circular buffer geometry using Shaply
+    user_point = shp_point(self.__point_list[0].get_x(), 
+                            self.__point_list[0].get_y())
+    buffer_radius = user_point.buffer(self.__buffer_radius)
+    
+    with rasterio.open(self.__elevation) as elev:
+        # Set elevation raster bounds to 10km x 10km for initial buffer
+        buffer_window = rasterio.windows.from_bounds(
+            left=buffer_bounds[0], bottom=buffer_bounds[1],
+            right=buffer_bounds[2], top=buffer_bounds[3],
+            transform=elev.transform)
+        
+        # Read raster data within window bounds
+        self.unmasked_elevation = elev.read(1, window=buffer_window)
+        self.unmasked_transform = rasterio.windows.transform(buffer_window,
+                                                        elev.transform)
+        # Mask the raster with the circular buffer of 5km
+        masked_elev, transform = mask(elev, 
+                                        [mapping(buffer_radius)], 
+                                        crop=True)
+        masked_elev = masked_elev[0]
+        
+        # Store loaded elevation and transform in attributes
+        self.__masked_elevation = masked_elev
+        self.__masked_transform = transform
+```
+
+These attributes would be stored in a variable in main:
+
+```python
+unmasked_elev_data = (map_visualiser.unmasked_elevation, 
+                        map_visualiser.unmasked_transform)
+```
+
+And `unmasked_elev_data` would be used as one of the parameters for the `RoutePlanner` object attribute creation, stored as:
+
+```python
+# Elevation data before masking
+self.__elevation_data = elevation_data[0]
+self.__elevation_transform = elevation_data[1]
+```
+
+And now could be used constantly without needing to be reloaded (only loaded once throughout the whole program).
+
+With this, I could now update the `get_elevation_at_point` method to make use of the elevation raster for quick identification of heights for each node.
+
+```python
+def get_elevation_at_point(self, coords):
+    """Get the elevation of the given coordinates."""
+    # ChatGPT used to invert the transformation matrix
+    # Convert coordinates to row, col to search in elevation array
+    row, col = rasterio.transform.rowcol(self.__elevation_transform, 
+                                            coords[0], coords[1])
+
+    # Check if the row, col are within raster bounds
+    if (0 <= row < self.__elevation_data.shape[0]) and \
+        (0 <= col < self.__elevation_data.shape[1]):
+        return self.__elevation_data[row, col]
+    else:
+        return 0  # Default elevation if out of bounds
+```
+
+I could now update `calculate_weight` to use the `get_elevation_at_point`:
+
+```python
+def calculate_weight(self, edge, speed_kmh=5):
+    """
+    Calculate weight of edges using Naismith's rule.
+    """
+    speed_mps = speed_kmh * 1000/3600
+    # Converted speed from km/h to mps for ease of formulation
+    # Used ChatGPT for assistance on code design of Naismith's Rule
+    start_node, end_node = edge
+
+    # Get the elevation of the start and end coordinates of edge
+    start_coords = self.graph.nodes[start_node]['coords']
+    end_coords = self.graph.nodes[end_node]['coords']
+    start_elevation = self.get_elevation_at_point(start_coords)
+    end_elevation = self.get_elevation_at_point(end_coords)
+    
+    # Get length of edge
+    length = self.graph.edges[start_node, end_node]['length']
+
+    # Accepts only positive elevation change
+    ascent = max(0, end_elevation - start_elevation)
+
+    #Calculate the time using Naismith's Rule
+    time = (length/speed_mps) + (ascent/10) * 60
+
+    return time
+```
+
+This would now allow the graph to find the shortest path while taking into consideration the weighting using Naismith's rule.
+
+##### Plotting Road Link LineStrings
+
+Although the routes were now plotting correctly, the lines were only made by connecting the nodes and not showing the actual road lines. To achieve this, I changed `get_route` method which would store in a list the data of each fid (and its subsequent data) traversed in the shortest path. This list would be returned and then appended into the `route_fids` list to have a series of nested lists for each route found (total 2: highest point and alternative highest point).
+
+```python
+def get_route(self, start_node, end_node):
+    self.update_weights()
+    route = nx.shortest_path(self.graph, source = start_node, 
+                                target = end_node, weight = 'weight')
+    
+    # Get the actual road edges
+    route_fids = []
+    for i in range(len(route) - 1):
+        start_coord = route[i]
+        end_coord = route[i+1]
+
+        # Get the edge data
+        edge_data = self.graph.edges[start_coord, end_coord]
+        fid = self.__road_links[edge_data['fid']]
+        # Concat the road coords to the path coords list
+        route_fids.append(fid)
+    
+    return route_fids
+```
+
+```python
+def set_route(self, route):
+    """Add route to connect the user and highest points"""
+    self.__route_fids.append(route)
+```
+
+This list would then be used to loop over each route and then loop further to get each route's LineString coordinates to plot on the map.
+
+```python
+# Style options to give the 2 routes
+route_styling = [['blue', 'highest point'], 
+                    ['magenta', 'alt highest point']]
+
+for i, route in enumerate(self.__route_fids):
+    # Chat GPT used to help in plotting the route using the road links
+    # And for setting label only once
+    colour, label = route_styling[i]
+
+    for line in route:
+        coords = line['coords']
+        route_line = LineString(coords)
+        x, y = route_line.xy
+
+        # Set label only once
+        ax.plot(x, y, color=colour, 
+                label=f'Shortest route:\n{label}' if 
+                f'Shortest route:\n{label}' not in 
+                [line.get_label() for line in ax.lines] else None)
+```
+
+This would now allow us to plot both of the routes to each point nodes and also plot the true road paths.
+
+#### Point and Geometry update
+
+To make the map more aesthetic, I wanted to make use of specific colours of choice for each vector plot. To help with that, I decided to add a `colour` attribute to `Geometry` to allow storing a string variable which would be a colour name. I would also create a getter to actually return the value:
+
+```python
+def get_colour(self):
+    return self.__colour
+```
+
+By storing the colour strings with the points, I can optimise the process of plotting the points on the map by using getters from the `Point` objects as the plot's parameters:
+
+```python
+for point in enumerate(self.__point_list):
+    ax.plot(point.get_x(), point.get_y(),
+            'o', label=point.get_label(), color=point.get_colour())
+```
+
+#### North arrow and scale bar
+
+The final touch needed to the program was to add a scale bar and north arrow to the map to make it a proper map. To accomplish this, I would use a series of Matplotlib tools. For the north arrow, I would use the `annotate` function to add a north arrow using `arrowprops` parameter. I would position it on the top left.
+
+For the scalebar, I would use matplotlib's `AnchoredSizeBar` class to add a scalebar and make it a 2km scalebar distance (2 grids length worth in terms of the map). I would position the scalebar on the bottom right.
+
+### Relevant Commits
+
+- cbde351e92e73b6bf27a6b7484f6ed07ae8b4b5b - Feature: implemented RoutePlanner class to identify nearest ITN node from coordinates. Integrated with main program.
+- d5661c47f3d57490dd68570fbffd11708df3f7a6 - Feature: integrated node plotting on map.
+- 4d5a4be7efc99d5393b538ec529beea7c1c75b72 - Integration: Integrated loading elevation data and graph creation methods from multiple_routes_display.py to use in the project environment RoutePlanner class.
+- 59383b27b73e14917ac066f6d1395026ff1c13ff - Feature: able to draw the shortest path between user point and highest point nodes. NOTE: does not take into account elevation difference.
+- 9892f568bd8dc8a7bdbb02a37e68dcc042e25a81 - Implementation: attempting to add elevation values to nodes but they do not yet load. Program currently displays shortest path between nodes.
+- 772758b69a2e25a2dac3bab45f9ffa571f19a0ef - FIX: highest point search (and alternative highest) now correctly searches within 5km buffer from user point.
+- 439eea48d08185bb9086e8bced95e39844fe22bd - Feature: added north arrow to map.
+- 0bf7f6f6e8454c284725cb86bc7d8d2b1730f320 - Feature: Added scale bar to map.
+- 97e3d827a9c3df36a97f0f5239e847e70c31223b - Optimisation: optimised loading elevation data to be done once. Optimised highest and alt highest points identification.
+- f990308ffab4cacdc81477808668e516c64b8dcc - Feature & optimisation: Use loaded elevation data from MapVisualiser for faster performance. Get route now returns the values of fid to get the route between nodes of fastest path.
+- 2ffee6e50f0f02f07c843b27aa672a63d3507da9 - Feature: added node and route to alternative highest point node.
+- 56badba61848548abbe2cf9340814de4e4731f79 - Feature: added attribute to determine what the point's colour will be.
