@@ -10,29 +10,18 @@ class RoutePlanner:
     Handles the creation of ITN nodes and shortest route calculation
     """
 
-    def __init__(self, node_file, elevation_map, json_file):
+    def __init__(self, node_file, elevation_data, json_file):
         # Load json ITN data for road links
         with open(json_file, "r") as file:
             road_data = json.load(file)
-        self.road_links = road_data["roadlinks"]
+        self.__road_links = road_data["roadlinks"]
 
         # Store the graph, elevation & node data
-        self.elevation_data = self.load_elevation_data(elevation_map)
+        self.__elevation_data = elevation_data[0]
+        self.__elevation_transform = elevation_data[1]
         self.graph = self.create_graph()
         self.node_data = gpd.read_file(node_file)
     
-    def load_elevation_data(self, elevation_file):
-        '''
-        Elevation asc file is loaded as taught in lecture
-        '''
-        elevation_data = []
-        with open(elevation_file, "r") as file:
-            for _ in range(6): # Skip the first 6 lines of metadata
-                file.readline()
-            for line in file:
-                elevation_data.append([float(x) for x in line.split()]) 
-        return np.array(elevation_data)
-
     def node_index_insertion(self):
         """Create an R-tree spatial index for node searching"""
         idx = index.Index()
@@ -76,7 +65,7 @@ class RoutePlanner:
         G = nx.Graph()
 
         # Adding nodes and edges from the loaded ITN json
-        for link_id, link_attrs in self.road_links.items():
+        for link_id, link_attrs in self.__road_links.items():
             start = link_attrs["start"]
             end = link_attrs["end"]
             length = link_attrs["length"]
@@ -96,17 +85,15 @@ class RoutePlanner:
         """Get the elevation of the given coordinates."""
         # ChatGPT used to invert the transformation matrix
         # Convert coordinates to row, col to search in elevation array
-        row, col = int(coords[1]), int(coords[0])
+        row, col = rasterio.transform.rowcol(self.__elevation_transform, 
+                                             coords[0], coords[1])
 
-        # Check if the coordinates are within bounds of the raster
-        if row < 0 or row >= self.elevation_data.shape[0] or \
-            col < 0 or col >= self.elevation_data.shape[1]:
-            # Node is out of bounds, assign a default elevation of 0
-            return 0
-
-        elevation = self.elevation_data[row, col]
-
-        return float(elevation)
+        # Check if the row, col are within raster bounds
+        if (0 <= row < self.__elevation_data.shape[0]) and \
+            (0 <= col < self.__elevation_data.shape[1]):
+            return self.__elevation_data[row, col]
+        else:
+            return 0  # Default elevation if out of bounds
     
     def calculate_weight(self, edge, speed_kmh=5):
         """
@@ -115,7 +102,6 @@ class RoutePlanner:
         speed_mps = speed_kmh * 1000/3600
         # Converted speed from km/h to mps for ease of formulation
         # Used ChatGPT for assistance on code design of Naismith's Rule
-
         start_node, end_node = edge
 
         # Get the elevation of the start and end coordinates of edge
@@ -123,8 +109,7 @@ class RoutePlanner:
         end_coords = self.graph.nodes[end_node]['coords']
         start_elevation = self.get_elevation_at_point(start_coords)
         end_elevation = self.get_elevation_at_point(end_coords)
-        # print("elev: ", start_elevation, end_elevation)
-
+        
         # Get length of edge
         length = self.graph.edges[start_node, end_node]['length']
 
@@ -145,4 +130,18 @@ class RoutePlanner:
         self.update_weights()
         route = nx.shortest_path(self.graph, source = start_node, 
                                  target = end_node, weight = 'weight')
-        return route
+        
+        # Get the actual road edges
+        route_fids = []
+        for i in range(len(route) - 1):
+            start_coord = route[i]
+            end_coord = route[i+1]
+
+            # Get the edge data
+            edge_data = self.graph.edges[start_coord, end_coord]
+            fid = self.__road_links[edge_data['fid']]
+            # Concat the road coords to the path coords list
+            route_fids.append(fid)
+        
+        return route_fids
+    

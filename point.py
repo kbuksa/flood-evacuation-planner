@@ -9,9 +9,9 @@ class Point(Geometry):
         __y (float): y-coordinate of point
     """
 
-    def __init__(self, label, x, y):
+    def __init__(self, x, y, label, colour):
         """Initialises the x and y coordinates of point"""
-        super().__init__(label)
+        super().__init__(label, colour)
         self.__x = x
         self.__y = y
 
