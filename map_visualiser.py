@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 from shapely.geometry import Point as shp_point
 from shapely.geometry import mapping
 from mpl_toolkits.axes_grid1.anchored_artists import AnchoredSizeBar
-from matplotlib.patches import Circle, Rectangle
+from matplotlib.patches import Circle
 import numpy as np
 from point import Point
 
@@ -14,14 +14,17 @@ from point import Point
 class MapVisualiser:
 
     def __init__(self, base_map, elevation_map, shapefile):
-        self.__base_map = base_map  # Store the base map
-        self.__elevation = elevation_map  # Store the elevation raster
-        self.__shapefile = shapefile  # Optional path to shapefile
-        self.__loaded_shapefile = None  # Attribute to store loaded shapefile
-        self.__point_list = []  # Store markers on the map
-        self.__route_line = None  # Store the route from point to desired place
-        self.__buffer_radius = 5000  # the elevation raster buffer 5x5 km^2
-        self.__all_polygons = []  # Store all polygons from shapefile
+        # Attributes to store elevation file and loaded elevation data
+        self.__elevation = elevation_map
+        self.__masked_elevation = None
+        self.__masked_transform = None
+
+        self.__base_map = base_map
+        self.__shapefile = shapefile
+        self.__buffer_radius = 5000
+        self.__point_list = []
+        self.__all_polygons = []
+        self.__route_line = None
 
     def load_base_map(self):
         """
@@ -54,18 +57,31 @@ class MapVisualiser:
             self.__point_list[0].get_y() + self.__buffer_radius,
         )
 
-        with rasterio.open(self.__elevation) as src:
+         # Create a circular buffer geometry using Shaply
+        user_point = shp_point(self.__point_list[0].get_x(), 
+                               self.__point_list[0].get_y())
+        buffer_radius = user_point.buffer(self.__buffer_radius)
+        
+        with rasterio.open(self.__elevation) as elev:
             # Set elevation raster bounds to 5km x 5km for buffer
             buffer_window = rasterio.windows.from_bounds(
                 left=buffer_bounds[0], bottom=buffer_bounds[1],
                 right=buffer_bounds[2], top=buffer_bounds[3],
-                transform=src.transform
-            )
-            load_elevation = src.read(1, window=buffer_window)
-
-            # Get the raster extent bounds to use to plot correctly
-            elevation_raster_extent = buffer_bounds
-            return load_elevation, elevation_raster_extent
+                transform=elev.transform)
+            
+            # Read raster data within window bounds
+            buffer_window_data = elev.read(1, window=buffer_window)
+            window_transform = rasterio.windows.transform(buffer_window,
+                                                          elev.transform)
+            # Mask the raster with the circular buffer
+            masked_elev, transform = mask(elev, 
+                                          [mapping(buffer_radius)], 
+                                          crop=True)
+            masked_elev = masked_elev[0]
+            
+            # Store loaded elevation and transform in attributes
+            self.__masked_elevation = masked_elev
+            self.__masked_transform = transform
 
     def load_shapefile(self):
         """
@@ -79,6 +95,22 @@ class MapVisualiser:
             self.__all_polygons.append(polygon)
 
         return shape_data
+    
+    def add_point_to_list(self, point):
+        """Add Point to points list"""
+        self.__point_list.append(point)
+        
+        # When first point added (user point), load elevation data
+        if len(self.__point_list) == 1:
+            self.load_elevation_raster()
+
+    def set_route(self, route, graph):
+        """Add route to connect the user and highest points"""
+        route_coords = []
+        for node in route:
+            coords = graph.nodes[node]['coords']
+            route_coords.append(coords)
+        self.__route_line = route_coords
 
     def x_intercept(self, point_y, px1, py1, px2, py2):
         """Calculate the x intercept for ray casting algorithm"""
@@ -141,20 +173,8 @@ class MapVisualiser:
     def is_point_in_shapefile(self, point):
         """Checks if point is within the shapefile boundaries"""
         if not self.__all_polygons:
-            self.__loaded_shapefile = self.load_shapefile()
+            self.load_shapefile()
         return self.polygon_handling(point.get_x(), point.get_y())
-
-    def add_point_to_list(self, point):
-        """Add Point to points list"""
-        self.__point_list.append(point)
-
-    def set_route(self, route, graph):
-        """Add route to connect the user and highest points"""
-        route_coords = []
-        for node in route:
-            coords = graph.nodes[node]['coords']
-            route_coords.append(coords)
-        self.__route_line = route_coords
 
     def set_map_boundary(self, user_location):
         """
@@ -179,26 +199,13 @@ class MapVisualiser:
         Identifies the highest point within a 5 km radius of user's location.
         This will use the elevation data and calculate the highest point within the buffer.
         """
-        # Create a circular buffer geometry using Shaply
-        user_point = shp_point(self.__point_list[0].get_x(), 
-                               self.__point_list[0].get_y())
-        buffer_radius = user_point.buffer(self.__buffer_radius)
-        
-        with rasterio.open(self.__elevation) as src:
-            # Mask the raster with the circular geometry
-            masked_elev, transform = mask(src, 
-                                                [mapping(buffer_radius)], 
-                                                crop=True)
-            masked_elev = masked_elev[0]
-        
-        # Find the highest point in buffer & get its indices
-        highest_elevation = np.max(masked_elev)
-        row, col = np.unravel_index(np.argmax(masked_elev), 
-                                            masked_elev.shape)
+        highest_elevation = np.max(self.__masked_elevation)
+        row, col = np.unravel_index(np.argmax(self.__masked_elevation), 
+                                            self.__masked_elevation.shape)
         
         # Convert indices to coordinates
         highest_easting, highest_northing = rasterio.transform.xy \
-            (transform, row, col)
+            (self.__masked_transform, row, col)
         highest_point_coords = (round(highest_easting), 
                                 round(highest_northing))
         
@@ -212,33 +219,25 @@ class MapVisualiser:
         This will use the elevation data and calculate the 
         highest point within the buffer.
         """
-        # Create a circular buffer geometry using Shaply
-        user_point = shp_point(self.__point_list[0].get_x(), 
-                               self.__point_list[0].get_y())
-        buffer_radius = user_point.buffer(self.__buffer_radius)
-        
-        with rasterio.open(self.__elevation) as src:
-            # Mask the raster with the circular geometry
-            masked_elev, transform = mask(src, 
-                                                [mapping(buffer_radius)], 
-                                                crop=True)
-            masked_elev = masked_elev[0]
-        
         # Find the highest point in buffer
-        highest_elevation = np.max(masked_elev)
+        highest_elevation = np.max(self.__masked_elevation)
 
         # 95th percentile height
         target_elevation = highest_elevation * 0.95
         
         # Find the closest alt highest point in buffer & get its indices
-        alt_elev = np.ma.masked_greater(masked_elev, target_elevation)
-        closest_elevation = np.ma.max(masked_elev)
+        # Hide all values larger than the target elevation
+        alt_elev = np.ma.masked_greater(self.__masked_elevation, 
+                                        target_elevation)
+        
+        # Get the highest elevation from the remaining elevation
+        closest_elevation = np.ma.max(self.__masked_elevation)
         row, col = np.unravel_index(np.ma.argmax(alt_elev), 
-                                    masked_elev.shape)
+                                    self.__masked_elevation.shape)
         
         # Convert indices to coordinates
         highest_easting, highest_northing = rasterio.transform.xy \
-            (transform, row, col)
+            (self.__masked_transform, row, col)
         highest_point_coords = (round(highest_easting), 
                                 round(highest_northing))
         
@@ -258,15 +257,20 @@ class MapVisualiser:
 
         # Load map's layers
         base_map, base_map_bounds = self.load_base_map()
-        elevation_layer, elevation_bounds = self.load_elevation_raster()
 
         # Plot setup 
         fig, ax = plt.subplots(figsize=(10, 10))
 
         # Display the base map
-        base_plot = ax.imshow(base_map, cmap='gray',
-                              extent=(base_map_bounds[0], base_map_bounds[2],
-                                      base_map_bounds[1], base_map_bounds[3]))
+        ax.imshow(base_map, cmap='gray',
+                  extent=(base_map_bounds[0], base_map_bounds[2],
+                          base_map_bounds[1], base_map_bounds[3]))
+        
+        # Get the exact bounds of the masked elevation data
+        elevation_bounds = rasterio.transform.array_bounds(
+            height=self.__masked_elevation.shape[0],
+            width=self.__masked_elevation.shape[1],
+            transform=self.__masked_transform)
 
         # Create a circle patch for clipping & plots using map coords
         circle = Circle((self.__point_list[0].get_x(),
@@ -275,7 +279,8 @@ class MapVisualiser:
                         transform=ax.transData)
 
         # Overlay the elevation raster with transparency
-        elev_plot = ax.imshow(elevation_layer, cmap='terrain', alpha=0.6,
+        elev_plot = ax.imshow(self.__masked_elevation, 
+                              cmap='terrain', alpha=0.6,
                               extent=(elevation_bounds[0],
                                       elevation_bounds[2],
                                       elevation_bounds[1],
@@ -311,29 +316,9 @@ class MapVisualiser:
             arrowprops=dict(facecolor='black', width=5, headwidth=11),
             ha='center', va='center', fontsize=12,
             xycoords=ax.transAxes)
-        
-        # scale_length_km = 10  # 5km scale bar (adjust as necessary)
-        # scale_length_pixels = 0.15  # Length in pixels on plot
 
-        # # Calculate the pixel-to-km ratio
-        # x_scale_ratio = (max_x - min_x) / scale_length_km
-        # scale_bar_pixels = scale_length_km * x_scale_ratio
-
-        # # Choose the position of the scale bar:
-        # # Bottom-left corner: (0.05, 0.05)
-        # # Bottom-right corner: (0.95, 0.05)
-        # scale_bar_position = (0.95, 0.05)
-
-        # # Create the scale bar
-        # ax.add_patch(Rectangle(scale_bar_position, 
-        #                        scale_bar_pixels / max_x, 0.01, 
-        #                        transform=ax.transAxes, color='black'))
-
-        # # Add scale label
-        # ax.text(scale_bar_position[0] + 0.02, scale_bar_position[1] + 0.01, 
-        #         f'{scale_length_km} km', transform=ax.transAxes,
-        #         fontsize=12, color='black', ha='left')
-
+        # Scalebar created using documentation from Matplotlib documentation
+        # https://matplotlib.org/stable/api/_as_gen/mpl_toolkits.axes_grid1.anchored_artists.AnchoredSizeBar.html
         scalebar = AnchoredSizeBar(ax.transData,
                            2000, '10 km', 'lower right', 
                            pad=0.8,
