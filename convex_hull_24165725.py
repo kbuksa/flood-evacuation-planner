@@ -1,19 +1,37 @@
 from plotter import Plotter
 from orientation_checker import OrientationChecker
 from point import Point
+import numpy as np
+# numpy is only used for code detection
 
 class ConvexHullGenerator:
 
-    def __init__(self, points, hull, left_num, hull_num, i, j, missing_points):
-        self.points = points # original points set
-        self.hull = hull     # points on the convex hull
-        self.left_num = left_num # the beginning point
-        self.hull_num = hull_num # the serial number of the points on the hull
+    def __init__(self, points, hull, left_num, hull_num, end_point_num, i, j, missing_points):
+        self.points = points
+        self.hull = hull
+        self.left_num = left_num
+        self.hull_num = hull_num
+        self.end_point_num = end_point_num
         self.i = i
         self.j = j
         self.missing_points = missing_points
 
-    def distance_to(slef, point_1, point_2):
+    def generate_random_points(self, num_points, x_range, y_range):
+        """
+        Generate a random set of two-dimensional integer points
+        :param num_points: number of points
+        :param x_range: x coordinate range (min, max)
+        :param y_range: y coordinate range (min, max)
+        :return: points(list)
+        """
+
+        x_coords = np.random.randint(x_range[0], x_range[1] + 1, size=num_points)
+        y_coords = np.random.randint(y_range[0], y_range[1] + 1, size=num_points)
+        print(type(int(x_coords[0])))
+        for i in range(num_points):
+            self.points.append(Point(int(x_coords[i]), int(y_coords[i])))
+
+    def distance_to(self, point_1, point_2):
         """
         Calculate the distance between point_1 and point_2
         """
@@ -64,6 +82,12 @@ class ConvexHullGenerator:
         because of the sequence number order.
         """
         hull_number_set = set(self.hull_num)
+        # Orientation_checker will not work if there are multiple points
+        # on the last edge of the convex hull.
+        # To ensure that the convex hull is closed, we need to check whether
+        # the starting point is on an edge.
+        if len(hull_number_set) > 3 and self.j == 0:
+            self.end_point_num = self.left_num
         in_another_set = self.j in hull_number_set
         # Make sure the points are not on the hull
         if (len(self.hull) > 1 and in_another_set == False and
@@ -136,20 +160,20 @@ class ConvexHullGenerator:
         unless the first point is on the hull
         """
         if self.left_num == 0:
-            end_point_num = 1
+            self.end_point_num = 1
         else:
-            end_point_num = 0
+            self.end_point_num = 0
         point_on_hull = Point(self.points[self.left_num].get_x(),
                               self.points[self.left_num].get_y())
         point_on_hull_num = self.left_num
         self.i = 0
-        while end_point_num != self.left_num and self.i < len(self.points):
+        while self.end_point_num != self.left_num and self.i < len(self.points):
             # Add detected points on the convex hull to the convex hull list
             self.hull.append(
                 Point(point_on_hull.get_x(), point_on_hull.get_y()))
             self.hull_num.append(point_on_hull_num)
             end_point = Point(self.points[0].get_x(), self.points[0].get_y())
-            end_point_num = 0
+            self.end_point_num = 0
             # For each point in the cyclic point set,
             # find the one that satisfies that there does not exist any point
             # to the left of the line connecting this point
@@ -161,15 +185,16 @@ class ConvexHullGenerator:
                     Point(self.points[self.j].get_x(),
                           self.points[self.j].get_y()),
                     Point(end_point.get_x(), end_point.get_y()))
-                if (end_point_num == point_on_hull_num) or (var == 'clockwise'):
+                if (self.end_point_num == point_on_hull_num) or (
+                        var == 'clockwise'):
                     end_point = Point(self.points[self.j].get_x(),
                                       self.points[self.j].get_y())
-                    end_point_num = self.j
+                    self.end_point_num = self.j
                 # Looking for the missing points that lie on the same line
                 self.find_missing_points()
             self.add_missing_points()
             point_on_hull = Point(end_point.get_x(), end_point.get_y())
-            point_on_hull_num = end_point_num
+            point_on_hull_num = self.end_point_num
             self.i = len(self.hull)
         # Find whether there are missing points between the last convex hull
         # point and the starting point
@@ -200,7 +225,24 @@ class ConvexHullGenerator:
         plotter.plot()
 
 def main():
-    convex_hull = ConvexHullGenerator([],[], 0, [], 0, 0, [])
+    convex_hull = ConvexHullGenerator([],[], 0, [], 0, 0, 0, [])
+
+    # To generate a random array to test the code,please use the following code,
+    # and comment out the code below.
+    # num_points = int(input("Enter number of points: "))
+    # x_min = input("Enter x-range min (int) : ")
+    # x_max = input("Enter x-range max (int) : ")
+    # x_range = (int(x_min), int(x_max))
+    # y_min = input("Enter y-range min (int) : ")
+    # y_max = input("Enter y-range max (int) : ")
+    # y_range = (int(y_min), int(y_max))
+    # convex_hull.generate_random_points(num_points, x_range, y_range)
+    # convex_hull.find_left_point()
+    # convex_hull.find_convex_hull()
+    # output_file_name = 'output.csv'
+    # convex_hull.output_data(output_file_name)
+    # convex_hull.visualize()
+
     input_file_name = 'input.csv'
     convex_hull.read_points(input_file_name)
     convex_hull.find_left_point()
