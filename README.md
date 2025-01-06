@@ -429,6 +429,8 @@ d7750a5cb7301e3cb2f43b642924f628b6fda576: fix: added instantiate '()' in create 
 - Added alternative point shortest path mapping
 - Added north arrow for map orientation
 - Integrated scale bar for distance reference
+- Add the generate_random_points() function to convex_hull_24165725.py, which will generate the point set data and check the reliability of the code. Since this function is only used for soundness, you will need to manually adjust the commented code in main() function when using this code.
+- Previously, the convex_hull_24165725.py code could not handle the problem where more than three points were on the same line as the starting point. To solve this problem, a statement is added to the find_missing_points() function, which checks whether the collinear point is the starting point. When the statement is true, the loop of finding the convex hull point will be stopped to avoid errors.
 
 ### Relevant Commits
 
@@ -457,6 +459,9 @@ d27505814f68413b109b70a113d345393a62a805: style: fixed PEP8 style for nearest_no
 - 2ffee6e50f0f02f07c843b27aa672a63d3507da9 - Feature: added node and route to alternative highest point node.
 - 56badba61848548abbe2cf9340814de4e4731f79 - Feature: added attribute to determine what the point's colour will be.
 
+### 24165725 Branch
+
+- 629bb3385f51015c48f5834a5cce0a5157f22ecc - Feature: updating convex_hull_24165725.py
 
 ## Program FAQ
 
