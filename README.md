@@ -456,3 +456,82 @@ d27505814f68413b109b70a113d345393a62a805: style: fixed PEP8 style for nearest_no
 - f990308ffab4cacdc81477808668e516c64b8dcc - Feature & optimisation: Use loaded elevation data from MapVisualiser for faster performance. Get route now returns the values of fid to get the route between nodes of fastest path.
 - 2ffee6e50f0f02f07c843b27aa672a63d3507da9 - Feature: added node and route to alternative highest point node.
 - 56badba61848548abbe2cf9340814de4e4731f79 - Feature: added attribute to determine what the point's colour will be.
+
+
+## Program FAQ
+
+### How to Run the Main Program
+- Given that the user has the necessary material folder, `main.py` file contains the necessary method (i.e in `main`) to run all the requirements for the group assignment from Task 1 to 8, except for task 4 where the folders are their own standalone programs (i.e `convex_hull_24156725.py` and `convex_hull_24169591.py`).
+
+  - Once the code is run in the `main.py`, the programe will ask the user to enter their current input location in Easting and Northing coordinates.
+
+  - From here, the user does not need to carry out any further action as the program will now proceed to run.
+
+  - Hence, the program will run and display as follows:
+
+    - Determine whether the coordinates are inside or outside the boundary box:
+      - If the coordinates are within the (boundary) box, the following message will be printed:
+        "The coordinate {point} is WITHIN the box!".
+      - If the coordinates are outside the (boundary) box, the following message will be printed:
+        "The coordinate {point} is OUTSIDE the box!". The program then also tells the user that the program will exit through another message following that: "Entered location is outside set boundary: Program exiting".
+
+    - Point in Polygon Test using Ray Cast Algorithm to determine if coordinates are within Isle of Wight (as part of creativity mark):
+      - If the coordinates are inside the shapefile of the Isle of Wight, the following message will be printed:
+        "The coordinate {point} is WITHIN Isle of Wight!".
+      - If the coordinates are outside the shapefile of the Isle of Wight, the following message will be printed:
+        "The coordinate {point} is OUTSIDE Isle of Wight!". The program then also tells the user that the program will exit through another message following that: "Entered location is not on land: Program exiting".
+    
+    - Highest elevation within 5KM:
+      - This is determined from the user's location and returned in metres as units for the highest elevation value.
+
+    - Coordinates of point:
+      - The coordinates of the highest elevation within 5KM are printed in Easting and Northing.
+
+    - 95% Highest elevation within 5KM (as part of creativity mark):
+      - The second highest elevation within 5KM is then determined to the user also in metres as units for the highest elevation value.
+
+    - Coordinates of point:
+      - The coordinates of the second highest elevation within 5KM are printed in Easting and Northing.
+
+    - Visualisation of the shortest path:
+      - Finally, the user will be able to see the visualisation of the shortest path shown in a figure. The user will able to see the following components as well:
+        - The base map of the Isle of Wight;
+        - Elevation in a 5KM buffer of the user's coordinate;
+        - User location;
+        - Start node;
+        - End node;
+        - Shortest route via the highest point;
+        - Shortest route via the second highest point;
+        - Highest point (determined in metres); and
+        - Second highest point (determined in metres).
+
+
+## Information About Other Programs Relevant to Group Assignment
+
+- In regards to Task 4 (Convex Hull), the team had all agreed to have both solutions pushed to the main branch (i.e `convex_hull_24156725.py` and `convex_hull_24169591.py`) to show that there was a diverse approach in tackling the task.
+So, the user will be able to see the multiple solutions from there.
+
+  - Each convex hull file was read from the same `input.csv` file and the respective convex hull points were written in the their corresponding `output.csv` file as follow:
+    - `convex_hull_24156725.py`: Output of convex hull points in `output.csv`
+    - `convex_hull_24169591.py`: Output of convex hull points in `output_24169591.csv`
+
+- `multiple_routes_display.py` as part of creativity mark
+
+  - In this file, the program acts as its own standalone environment where prior its creation, Task 7 and 8 were incomplete.
+  - The user will only need to input their location in the `main` method in easting and northing coordinates to visualise the 
+    three possible and different routes available to take.
+
+
+### Additions Implemented to the Main Program
+- A few additions being: Point in Polygon Test; and 95% Highest elevation within 5KM, were implemented to the main program that may impact the way the program would have run differently as expected during submission. To clarify this matter, the added components will be explained below: 
+
+  - Point in Polygon Test:
+    - This test is carried out via the ray cast algorithm in `ray-tracing.py` where the coordinates are also checked if it is within or outside the shapefile of the Isle of Wight.
+    - The purpose of this is to check whether the user's coordinates are within the Isle of Wight and can be regarded as useful additional information.
+    - The implementation of this method should not have any major impact on the program and will still enable the user to find the shortest path.
+
+  - 95% Highest elevation within 5KM:
+    - This information will be shown to the user on the other available highest point within the 5KM buffer of the user's location. 
+    - The purpose of this is to also provide useful additional information during route planning.
+    - The user will be able to see this information in the map visualisation as well.
+    - Again, the implementation of this method should not have any major impact on the program and will still enable the user to find the shortest path.
