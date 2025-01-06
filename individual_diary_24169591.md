@@ -435,6 +435,9 @@ ef61445a59ce1cac0eca371f165fd38faa6ac6d4: style: added docstring for user clarit
   - convex_hull_24169591.py (Convex Hull - Task 4)
   - nearest_node.py (Find nearest node - Task 7)
 
+- Finally, I added the Program FAQ in the `README.md` file so as to instruct user on how to run the program including details
+  of additions implemented to the main program and other information about other programs such as the convex hull and creativity marks in the main branch.
+
 
 ### Relevant Commits
 
@@ -445,3 +448,5 @@ d27505814f68413b109b70a113d345393a62a805: style: fixed PEP8 style for nearest_no
 645f3be080c613a979ce565765be24955f8f4824: styling fix: updated orientation_checker.py to adhere to PEP8 style standard
 
 6b6f57d47dfb9d0ff84ba7b732f803bf8678553a: styling fix: updated orientation.py to adhere to PEP8 style standard
+
+b15f40372628b6a4c43c0fd059dd5ac8e0719a62: Group Diary Update: added Program FAQ
