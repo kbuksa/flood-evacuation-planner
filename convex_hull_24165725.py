@@ -6,7 +6,8 @@ import numpy as np
 
 class ConvexHullGenerator:
 
-    def __init__(self, points, hull, left_num, hull_num, end_point_num, i, j, missing_points):
+    def __init__(self, points, hull, left_num, hull_num, end_point_num, i, j,
+                 missing_points):
         self.points = points
         self.hull = hull
         self.left_num = left_num
@@ -16,17 +17,16 @@ class ConvexHullGenerator:
         self.j = j
         self.missing_points = missing_points
 
-    def generate_random_points(self, num_points, x_range, y_range):
+    def generate_random_points(self, num_points, x, y):
         """
         Generate a random set of two-dimensional integer points
         :param num_points: number of points
-        :param x_range: x coordinate range (min, max)
-        :param y_range: y coordinate range (min, max)
+        :param x: x coordinate range (min, max)
+        :param y_: y coordinate range (min, max)
         :return: points(list)
         """
-
-        x_coords = np.random.randint(x_range[0], x_range[1] + 1, size=num_points)
-        y_coords = np.random.randint(y_range[0], y_range[1] + 1, size=num_points)
+        x_coords = np.random.randint(x[0], x[1] + 1, size=num_points)
+        y_coords = np.random.randint(y[0], y[1] + 1, size=num_points)
         print(type(int(x_coords[0])))
         for i in range(num_points):
             self.points.append(Point(int(x_coords[i]), int(y_coords[i])))
@@ -56,7 +56,8 @@ class ConvexHullGenerator:
                 number_list = [int(number_list[i]) for i in
                                range(len(number_list))]
                 # Read each point and store it as a point class
-                self.points.append(Point(number_list[1], number_list[2]))
+                self.points.append(
+                    Point(number_list[1], number_list[2], None, None))
                 i = i + 1
 
     def find_left_point(self):
@@ -98,11 +99,11 @@ class ConvexHullGenerator:
                     self.hull[len(self.hull) - 1])):
             line = OrientationChecker().orientation_type(
                 Point(self.hull[len(self.hull) - 2].get_x(),
-                      self.hull[len(self.hull) - 2].get_y()),
+                      self.hull[len(self.hull) - 2].get_y(), None, None),
                 Point(self.points[self.j].get_x(),
-                      self.points[self.j].get_y()),
+                      self.points[self.j].get_y(), None, None),
                 Point(self.hull[len(self.hull) - 1].get_x(),
-                      self.hull[len(self.hull) - 1].get_y()))
+                      self.hull[len(self.hull) - 1].get_y(), None, None))
             if line == 'colinear':
                 # Add the missing point to the 'missing_points' list
                 if (self.j in self.missing_points) == False:
@@ -116,10 +117,12 @@ class ConvexHullGenerator:
             # When there is only one missing point, add it directly
             if len(self.missing_points) == 1:
                 self.hull.append(Point(self.hull[len(self.hull) - 1].get_x(),
-                                       self.hull[len(self.hull) - 1].get_y()))
+                                       self.hull[len(self.hull) - 1].get_y(),
+                                       None, None))
                 self.hull[len(self.hull) - 2] = Point(
                     self.points[self.missing_points[0]].get_x(),
-                    self.points[self.missing_points[0]].get_y())
+                    self.points[self.missing_points[0]].get_y(),
+                    None, None)
                 self.hull_num.append(self.hull_num[len(self.hull_num) - 1])
                 self.hull_num[len(self.hull) - 2] = self.missing_points[0]
             # When there are multiple missing points,
@@ -139,14 +142,16 @@ class ConvexHullGenerator:
                             self.missing_points[j + 1], self.missing_points[j])
                 # Add those points to the hull list
                 last_point = Point(self.hull[len(self.hull) - 1].get_x(),
-                                   self.hull[len(self.hull) - 1].get_y())
+                                   self.hull[len(self.hull) - 1].get_y(),
+                                   None, None)
                 last_point_num = self.hull_num[len(self.hull_num) - 1]
                 self.hull.pop()
                 self.hull_num.pop()
                 for i in range(len_mp):
                     self.hull.append(
                         Point(self.points[self.missing_points[i]].get_x(),
-                              self.points[self.missing_points[i]].get_y()))
+                              self.points[self.missing_points[i]].get_y(),
+                              None, None))
                     self.hull_num.append(self.missing_points[i])
                     print(self.missing_points[i])
                 self.hull.append(last_point)
@@ -164,15 +169,18 @@ class ConvexHullGenerator:
         else:
             self.end_point_num = 0
         point_on_hull = Point(self.points[self.left_num].get_x(),
-                              self.points[self.left_num].get_y())
+                              self.points[self.left_num].get_y(),
+                              None, None)
         point_on_hull_num = self.left_num
         self.i = 0
         while self.end_point_num != self.left_num and self.i < len(self.points):
             # Add detected points on the convex hull to the convex hull list
             self.hull.append(
-                Point(point_on_hull.get_x(), point_on_hull.get_y()))
+                Point(point_on_hull.get_x(), point_on_hull.get_y(), None,
+                      None))
             self.hull_num.append(point_on_hull_num)
-            end_point = Point(self.points[0].get_x(), self.points[0].get_y())
+            end_point = Point(self.points[0].get_x(), self.points[0].get_y(),
+                              None, None)
             self.end_point_num = 0
             # For each point in the cyclic point set,
             # find the one that satisfies that there does not exist any point
@@ -181,25 +189,29 @@ class ConvexHullGenerator:
             for self.j in range(0, len(self.points)):
                 var = OrientationChecker().orientation_type(
                     Point(self.hull[self.i].get_x(),
-                          self.hull[self.i].get_y()),
+                          self.hull[self.i].get_y(), None, None),
                     Point(self.points[self.j].get_x(),
-                          self.points[self.j].get_y()),
-                    Point(end_point.get_x(), end_point.get_y()))
+                          self.points[self.j].get_y(), None, None),
+                    Point(end_point.get_x(), end_point.get_y(), None,
+                          None))
                 if (self.end_point_num == point_on_hull_num) or (
                         var == 'clockwise'):
                     end_point = Point(self.points[self.j].get_x(),
-                                      self.points[self.j].get_y())
+                                      self.points[self.j].get_y(), None,
+                                      None)
                     self.end_point_num = self.j
                 # Looking for the missing points that lie on the same line
                 self.find_missing_points()
             self.add_missing_points()
-            point_on_hull = Point(end_point.get_x(), end_point.get_y())
+            point_on_hull = Point(end_point.get_x(), end_point.get_y(),
+                                  None, None)
             point_on_hull_num = self.end_point_num
             self.i = len(self.hull)
         # Find whether there are missing points between the last convex hull
         # point and the starting point
         self.j = 0
-        self.hull.append(Point(self.hull[0].get_x(),self.hull[0].get_y()))
+        self.hull.append(Point(self.hull[0].get_x(),self.hull[0].get_y(),
+                               None, None))
         for self.j in range(0, len(self.points)):
             self.find_missing_points()
         self.add_missing_points()
@@ -253,3 +265,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
